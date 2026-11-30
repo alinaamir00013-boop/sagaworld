@@ -1,0 +1,99 @@
+/* SagaWorld — vanilla JS: filters, search, mobile menu, progress bar, copy link. */
+(function () {
+  "use strict";
+
+  /* Mobile menu */
+  var menuBtn = document.querySelector(".menu-btn");
+  var nav = document.querySelector(".main-nav");
+  if (menuBtn && nav) {
+    menuBtn.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.textContent = open ? "Close \u00d7" : "Menu \u2630";
+    });
+  }
+
+  /* Category filter + live search (homepage grid) */
+  var grid = document.getElementById("story-grid");
+  if (grid) {
+    var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
+    var filterBtns = document.querySelectorAll(".chip-btn[data-filter]");
+    var searchInput = document.getElementById("search-input");
+    var countNote = document.getElementById("count-note");
+    var noResults = document.getElementById("no-results");
+    var activeCat = "All";
+
+    function applyFilters() {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      var shown = 0;
+      cards.forEach(function (card) {
+        var cat = card.getAttribute("data-category") || "";
+        var hay = (card.getAttribute("data-search") || "").toLowerCase();
+        var catOk = activeCat === "All" || cat === activeCat;
+        var qOk = !q || hay.indexOf(q) !== -1;
+        var show = catOk && qOk;
+        card.classList.toggle("hidden-card", !show);
+        if (show) shown++;
+      });
+      if (countNote) {
+        countNote.textContent = shown === cards.length
+          ? "Showing all " + cards.length + " stories"
+          : "Showing " + shown + " of " + cards.length + " stories";
+      }
+      if (noResults) noResults.classList.toggle("show", shown === 0);
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        filterBtns.forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        activeCat = btn.getAttribute("data-filter");
+        applyFilters();
+      });
+    });
+    if (searchInput) searchInput.addEventListener("input", applyFilters);
+  }
+
+  /* Reading progress bar (story pages) */
+  var bar = document.getElementById("progress-bar");
+  if (bar) {
+    var onScroll = function () {
+      var doc = document.documentElement;
+      var total = doc.scrollHeight - doc.clientHeight;
+      var pct = total > 0 ? (doc.scrollTop / total) * 100 : 0;
+      bar.style.width = pct + "%";
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  /* Copy link share button */
+  document.querySelectorAll("[data-copy-link]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var url = btn.getAttribute("data-copy-link");
+      var done = function () {
+        btn.classList.add("copied");
+        btn.textContent = "Link copied ✓";
+        setTimeout(function () {
+          btn.classList.remove("copied");
+          btn.textContent = "Copy link";
+        }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); done(); });
+      } else {
+        fallbackCopy(url);
+        done();
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+})();
