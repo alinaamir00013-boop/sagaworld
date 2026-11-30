@@ -54,7 +54,20 @@
           ? "Showing all " + cards.length + " stories"
           : "Showing " + shown + " of " + cards.length + " stories";
       }
-      if (noResults) noResults.classList.toggle("show", shown === 0);
+      if (noResults) {
+        noResults.classList.toggle("show", shown === 0);
+        if (shown === 0) {
+          var h = noResults.querySelector("h3");
+          var p = noResults.querySelector("p");
+          if (q) {
+            if (h) h.textContent = "No stories match that search";
+            if (p) p.textContent = "Try a different title, person or place — or clear the search to see all stories.";
+          } else {
+            if (h) h.textContent = "No stories in " + activeCat + " yet";
+            if (p) p.textContent = "New stories are added regularly — check back soon!";
+          }
+        }
+      }
     }
 
     filterBtns.forEach(function (btn) {
@@ -63,6 +76,18 @@
         btn.classList.add("active");
         activeCat = btn.getAttribute("data-filter");
         applyFilters();
+      });
+    });
+
+    /* Category tiles: jump to a category's stories (most-viewed first) */
+    document.querySelectorAll(".cat-tile[data-cat]").forEach(function (tile) {
+      tile.addEventListener("click", function (e) {
+        e.preventDefault();
+        var cat = tile.getAttribute("data-cat");
+        var btn = document.querySelector('.chip-btn[data-filter="' + cat + '"]');
+        if (btn) btn.click();
+        var sec = document.getElementById("stories");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
     if (searchInput) searchInput.addEventListener("input", applyFilters);
