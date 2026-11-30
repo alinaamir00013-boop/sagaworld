@@ -2,6 +2,20 @@
 (function () {
   "use strict";
 
+  /* Reveal-on-scroll animations (progressive enhancement) */
+  document.documentElement.classList.add("js");
+  var revealEls = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add("visible"); });
+  }
+
   /* Mobile menu */
   var menuBtn = document.querySelector(".menu-btn");
   var nav = document.querySelector(".main-nav");
