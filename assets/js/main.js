@@ -229,6 +229,7 @@
     function apSetPlaying() {
       var playing = !storyAudio.paused && !storyAudio.ended;
       audioBar.classList.toggle("playing", playing);
+      document.body.classList.toggle("audio-playing", playing);
       apPlayBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
     }
     apPlayBtn.addEventListener("click", function () {
