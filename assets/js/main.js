@@ -128,7 +128,7 @@
   var storyAudio = document.getElementById("story-audio");
   var rwSpans = document.querySelectorAll(".story-body .rw");
   if (storyAudio && rwSpans.length) {
-    var rwIdx = -1, rwCur = null;
+    var rwIdx = -1, rwCur = null, rwPara = null;
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function rwFind(t) {
       var lo = 0, hi = rwSpans.length - 1, ans = -1;
@@ -143,12 +143,24 @@
     }
     function rwTick() {
       var i = rwFind(storyAudio.currentTime);
-      if (i === rwIdx) return;
-      if (rwCur) rwCur.classList.remove("rw-on");
-      rwIdx = i;
-      rwCur = i >= 0 ? rwSpans[i] : null;
+      if (i !== rwIdx) {
+        if (rwCur) rwCur.classList.remove("rw-on");
+        rwIdx = i;
+        rwCur = i >= 0 ? rwSpans[i] : null;
+        var np = rwCur ? rwCur.closest("p") : null;
+        if (np !== rwPara) {
+          if (rwPara) rwPara.classList.remove("rw-line");
+          rwPara = np;
+          if (rwPara) rwPara.classList.add("rw-line");
+        }
+        if (!rwCur) return;
+        rwCur.classList.add("rw-on");
+      }
       if (!rwCur) return;
-      rwCur.classList.add("rw-on");
+      /* Premium karaoke fill: how far through the current word the audio is (0..1). */
+      var ws = parseFloat(rwCur.dataset.s), we = parseFloat(rwCur.dataset.e);
+      var wp = we > ws ? (storyAudio.currentTime - ws) / (we - ws) : 0;
+      rwCur.style.setProperty("--p", Math.min(1, Math.max(0, wp)).toFixed(3));
       if (storyAudio.paused) return; /* pause freezes highlight + scroll */
       var p = rwCur.closest("p");
       if (!p) return;
@@ -177,15 +189,19 @@
     storyAudio.addEventListener("timeupdate", rwTick);
     storyAudio.addEventListener("seeked", rwTick);
     storyAudio.addEventListener("play", function () {
+      document.body.classList.add("listening");
       rwTick();
       if (!rwRaf) rwRaf = requestAnimationFrame(rwLoop);
     });
     storyAudio.addEventListener("pause", function () {
+      document.body.classList.remove("listening");
       if (rwRaf) { cancelAnimationFrame(rwRaf); rwRaf = null; }
     });
     storyAudio.addEventListener("ended", function () {
+      document.body.classList.remove("listening");
       if (rwRaf) { cancelAnimationFrame(rwRaf); rwRaf = null; }
       if (rwCur) { rwCur.classList.remove("rw-on"); rwCur = null; rwIdx = -1; }
+      if (rwPara) { rwPara.classList.remove("rw-line"); rwPara = null; }
     });
   }
 
