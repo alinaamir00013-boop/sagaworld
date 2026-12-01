@@ -63,8 +63,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .follow-btn svg{flex:none}
 .follow-btn.is-following{background:transparent;color:var(--gold-soft);border-color:var(--gold)}
 .follow-btn.is-following:hover{background:rgba(201,162,39,.12);box-shadow:inset 0 0 0 1px rgba(227,199,102,.4)}
-.follow-btn:disabled{opacity:.6;cursor:wait}
-@media (max-width:600px){.follow-btn{padding:9px 13px;font-size:13px}}
+.follow-btn:disabled{cursor:wait}
+@media (max-width:600px){.follow-btn{padding:9px 13px;font-size:13px}.site-header .follow-btn{display:none}}
 
 /* ---------- categories ---------- */
 .cats{padding:44px 0 8px}
