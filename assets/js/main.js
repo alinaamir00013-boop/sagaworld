@@ -135,4 +135,21 @@
       }
     });
   });
+  /* Reader tools: font size + focus mode (story pages) */
+  var fsStep = 1; /* 0 small, 1 default, 2 large */
+  function applyFs() {
+    document.body.classList.toggle("fs-sm", fsStep === 0);
+    document.body.classList.toggle("fs-lg", fsStep === 2);
+  }
+  var fsDown = document.getElementById("fs-down");
+  var fsUp = document.getElementById("fs-up");
+  if (fsDown) fsDown.addEventListener("click", function () { fsStep = Math.max(0, fsStep - 1); applyFs(); });
+  if (fsUp) fsUp.addEventListener("click", function () { fsStep = Math.min(2, fsStep + 1); applyFs(); });
+  var focusBtn = document.getElementById("focus-btn");
+  if (focusBtn) focusBtn.addEventListener("click", function () {
+    var on = document.body.classList.toggle("focus-mode");
+    focusBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    focusBtn.textContent = on ? "Exit focus" : "Focus mode";
+    if (on) window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 })();
