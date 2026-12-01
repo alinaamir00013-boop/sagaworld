@@ -82,7 +82,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 .read-tools{max-width:680px;margin:18px auto 0;padding:0 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .read-tools .tool-btn{font:inherit;font-size:14px;font-weight:700;color:var(--gold-soft);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;cursor:pointer}
 .read-tools .tool-btn:hover{border-color:var(--gold);color:var(--gold)}
-.read-tools .tool-note{color:var(--faint);font-size:13px}
 body.fs-sm .story-body p{font-size:16.5px}
 body.fs-lg .story-body p{font-size:20.5px}
 body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumbs,body.focus-mode .tags-row,body.focus-mode .share-row,body.focus-mode .next-block,body.focus-mode .faq-block{display:none}
