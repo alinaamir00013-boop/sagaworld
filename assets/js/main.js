@@ -189,6 +189,126 @@
     });
   }
 
+  /* Premium custom player (v9.2, user order 2026-12-01): custom controls
+     for #story-audio — play/pause, +/-15s skip, seek bar with buffered
+     display, speed cycle, sleep timer, mute. Gold-on-dark, matching the
+     site palette. The read-along sync above keeps working: it listens to
+     the same <audio> element. */
+  if (storyAudio && audioBar) {
+    var apPlayBtn = document.getElementById("ap-play");
+    var apBackBtn = document.getElementById("ap-back");
+    var apFwdBtn = document.getElementById("ap-fwd");
+    var apProg = document.getElementById("ap-progress");
+    var apPlayed = document.getElementById("ap-played");
+    var apBuffered = document.getElementById("ap-buffered");
+    var apKnob = document.getElementById("ap-knob");
+    var apCur = document.getElementById("ap-cur");
+    var apDur = document.getElementById("ap-dur");
+    var apSpeedBtn = document.getElementById("ap-speed");
+    var apSleepBtn = document.getElementById("ap-sleep");
+    var apMuteBtn = document.getElementById("ap-mute");
+    function apFmt(t) {
+      if (!isFinite(t) || t == null) return "0:00";
+      t = Math.max(0, Math.floor(t));
+      var m = Math.floor(t / 60), s = t % 60;
+      return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+    function apSync() {
+      var d = storyAudio.duration || 0, c = storyAudio.currentTime || 0;
+      var pct = d > 0 ? (c / d) * 100 : 0;
+      apPlayed.style.width = pct + "%";
+      apKnob.style.left = pct + "%";
+      apCur.textContent = apFmt(c);
+      apDur.textContent = apFmt(d);
+      apProg.setAttribute("aria-valuenow", String(Math.round(pct)));
+      if (storyAudio.buffered && storyAudio.buffered.length && d > 0) {
+        var b = storyAudio.buffered.end(storyAudio.buffered.length - 1);
+        apBuffered.style.width = Math.min(100, (b / d) * 100) + "%";
+      }
+    }
+    function apSetPlaying() {
+      var playing = !storyAudio.paused && !storyAudio.ended;
+      audioBar.classList.toggle("playing", playing);
+      apPlayBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    }
+    apPlayBtn.addEventListener("click", function () {
+      if (storyAudio.paused) { storyAudio.play(); } else { storyAudio.pause(); }
+    });
+    apBackBtn.addEventListener("click", function () {
+      storyAudio.currentTime = Math.max(0, storyAudio.currentTime - 15);
+    });
+    apFwdBtn.addEventListener("click", function () {
+      var d = storyAudio.duration || 0;
+      storyAudio.currentTime = Math.min(d, storyAudio.currentTime + 15);
+    });
+    function apSeekFromEvent(e) {
+      var r = apProg.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      var f = Math.min(1, Math.max(0, x / r.width));
+      if (storyAudio.duration) storyAudio.currentTime = f * storyAudio.duration;
+    }
+    var apDragging = false;
+    apProg.addEventListener("pointerdown", function (e) {
+      apDragging = true; apProg.setPointerCapture(e.pointerId); apSeekFromEvent(e);
+    });
+    apProg.addEventListener("pointermove", function (e) {
+      if (apDragging) apSeekFromEvent(e);
+    });
+    apProg.addEventListener("pointerup", function () { apDragging = false; });
+    apProg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { storyAudio.currentTime = Math.max(0, storyAudio.currentTime - 5); e.preventDefault(); }
+      if (e.key === "ArrowRight") { var d = storyAudio.duration || 0; storyAudio.currentTime = Math.min(d, storyAudio.currentTime + 5); e.preventDefault(); }
+    });
+    var apSpeeds = [1, 1.25, 1.5, 2, 0.75], apSpeedIdx = 0;
+    apSpeedBtn.addEventListener("click", function () {
+      apSpeedIdx = (apSpeedIdx + 1) % apSpeeds.length;
+      storyAudio.playbackRate = apSpeeds[apSpeedIdx];
+      apSpeedBtn.textContent = apSpeeds[apSpeedIdx] + "\u00d7";
+      apSpeedBtn.classList.toggle("on", apSpeeds[apSpeedIdx] !== 1);
+    });
+    var apSleepSet = 0, apSleepLeft = 0, apSleepTick = null;
+    function apSleepReset() {
+      if (apSleepTick) { clearInterval(apSleepTick); apSleepTick = null; }
+      apSleepSet = 0; apSleepLeft = 0;
+      apSleepBtn.textContent = "Sleep";
+      apSleepBtn.classList.remove("on");
+    }
+    apSleepBtn.addEventListener("click", function () {
+      var opts = [0, 15, 30, 60];
+      var next = opts[(opts.indexOf(apSleepSet) + 1) % opts.length];
+      apSleepReset();
+      if (!next) return;
+      apSleepSet = next; apSleepLeft = next * 60;
+      apSleepBtn.textContent = next + ":00";
+      apSleepBtn.classList.add("on");
+      apSleepTick = setInterval(function () {
+        apSleepLeft -= 1;
+        if (apSleepLeft <= 0) {
+          apSleepReset();
+          storyAudio.pause();
+          return;
+        }
+        var m = Math.floor(apSleepLeft / 60), s = apSleepLeft % 60;
+        apSleepBtn.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+      }, 1000);
+    });
+    apMuteBtn.addEventListener("click", function () {
+      storyAudio.muted = !storyAudio.muted;
+      audioBar.classList.toggle("muted", storyAudio.muted);
+    });
+    storyAudio.addEventListener("timeupdate", apSync);
+    storyAudio.addEventListener("loadedmetadata", apSync);
+    storyAudio.addEventListener("progress", apSync);
+    storyAudio.addEventListener("seeked", apSync);
+    storyAudio.addEventListener("play", apSetPlaying);
+    storyAudio.addEventListener("pause", apSetPlaying);
+    storyAudio.addEventListener("ended", function () {
+      apSetPlaying();
+      apSleepReset();
+    });
+    apSync();
+  }
+
   /* Copy link share button */
   document.querySelectorAll("[data-copy-link]").forEach(function (btn) {
     btn.addEventListener("click", function () {
