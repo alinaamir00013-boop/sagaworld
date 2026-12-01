@@ -188,8 +188,11 @@ body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumb
 
 /* ---------- footer ---------- */
 .site-footer{border-top:1px solid var(--line);background:#100e0c;padding:46px 0 34px}
-.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+.foot-grid{display:grid;grid-template-columns:1.3fr .8fr 1.1fr .9fr;gap:32px}
 .site-footer h4{font-family:var(--display);font-size:19px;margin-bottom:12px}
+.foot-col>h4{border-top:2px solid var(--gold);padding-top:10px}
+.foot-cats{columns:2;column-gap:22px}
+.foot-bottom a{color:var(--gold)}
 .foot-tag{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px}
 .site-footer p,.site-footer li{color:var(--muted);font-size:14.5px;line-height:1.7}
 .site-footer ul{list-style:none}
