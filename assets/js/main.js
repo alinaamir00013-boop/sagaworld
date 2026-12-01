@@ -499,3 +499,131 @@
   bindLiveSearch("search-page", "search-page-input", "search-results", "search-count", "Type a name, a place, or a word from a story");
   bindLiveSearch("home-search", "home-search-input", "home-search-results", "home-search-count", "Search by title, type, person or place");
 })();
+
+/* ---------- SagaWorld Follow (Web Push) ---------- */
+/* PUSH_WORKER_URL + PUSH_VAPID_PUBLIC_KEY are replaced by generate.py from
+   push/config.json (public key only). If the Worker URL is still the
+   placeholder, Follow works as in-site-only follow (localStorage) and push
+   activates once the Worker URL is set in push/config.json and the site is
+   regenerated. No follower count is ever shown anywhere. */
+(function () {
+  var PUSH_WORKER_URL = "https://sagaworld-push.blovedapp100.workers.dev";
+  var PUSH_VAPID_PUBLIC_KEY = "BGVK3YTl8_WJ7sjXTMgHyBpB4gAIcS8r_8B-wtsNTpKTULl6gWj89V8qOI0PxiOREVaJ9IUHUZ_JvRccwESN0yg";
+  var PUSH_CONFIGURED = PUSH_WORKER_URL && PUSH_WORKER_URL.indexOf("REPLACE-WITH-YOUR-SUBDOMAIN") === -1;
+  var FOLLOW_KEY = "sagaworld-follow-v1";
+  var FLASH_TIMER = null;
+
+  function pushSupported() {
+    return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+  }
+  function b64ToUint8(base64) {
+    var s = base64.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function followState() {
+    try { return window.localStorage.getItem(FOLLOW_KEY) || ""; } catch (e) { return ""; }
+  }
+  function setFollowState(v) {
+    try {
+      if (v) window.localStorage.setItem(FOLLOW_KEY, v);
+      else window.localStorage.removeItem(FOLLOW_KEY);
+    } catch (e) {}
+  }
+  function paintFollowButtons() {
+    var on = !!followState();
+    var btns = document.querySelectorAll(".follow-btn");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      b.classList.toggle("is-following", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var lbl = b.querySelector(".follow-label");
+      if (lbl && !b.getAttribute("data-flashing")) lbl.textContent = on ? "Following" : "Follow";
+    }
+  }
+  function flashLabel(btn, text, ms) {
+    var lbl = btn.querySelector(".follow-label");
+    if (!lbl) return;
+    btn.setAttribute("data-flashing", "1");
+    lbl.textContent = text;
+    if (FLASH_TIMER) clearTimeout(FLASH_TIMER);
+    FLASH_TIMER = setTimeout(function () {
+      btn.removeAttribute("data-flashing");
+      paintFollowButtons();
+    }, ms || 4000);
+  }
+  async function followOn(btn) {
+    if (!pushSupported() || !PUSH_CONFIGURED) {
+      setFollowState("site"); // in-site-only follow; push activates once the Worker is configured
+      return;
+    }
+    var reg, sub;
+    try {
+      reg = await navigator.serviceWorker.register("/sw.js");
+    } catch (e) {
+      flashLabel(btn, "Follow failed — try again");
+      return;
+    }
+    var permission = "default";
+    try { permission = await Notification.requestPermission(); } catch (e) {}
+    if (permission === "denied") {
+      flashLabel(btn, "Blocked — allow notifications in site settings");
+      return;
+    }
+    if (permission !== "granted") return; // dismissed: leave unfollowed
+    try {
+      sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: b64ToUint8(PUSH_VAPID_PUBLIC_KEY)
+        });
+      }
+      var res = await fetch(PUSH_WORKER_URL.replace(/\/$/, "") + "/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sub.toJSON())
+      });
+      if (!res.ok) throw new Error("subscribe failed: " + res.status);
+      setFollowState("push");
+    } catch (e) {
+      try { if (sub) await sub.unsubscribe(); } catch (e2) {}
+      flashLabel(btn, "Follow failed — try again");
+    }
+  }
+  async function followOff() {
+    if (followState() === "push" && PUSH_CONFIGURED) {
+      try {
+        var reg = await navigator.serviceWorker.getRegistration();
+        var sub = reg ? await reg.pushManager.getSubscription() : null;
+        if (sub) {
+          await fetch(PUSH_WORKER_URL.replace(/\/$/, "") + "/unsubscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endpoint: sub.endpoint })
+          });
+          await sub.unsubscribe();
+        }
+      } catch (e) {}
+    }
+    setFollowState("");
+  }
+  function initFollow() {
+    var btns = document.querySelectorAll(".follow-btn");
+    if (!btns.length) return;
+    paintFollowButtons();
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (ev) {
+        var btn = ev.currentTarget;
+        btn.disabled = true;
+        var done = function () { btn.disabled = false; paintFollowButtons(); };
+        if (followState()) followOff().then(done, done);
+        else followOn(btn).then(done, done);
+      });
+    }
+  }
+  initFollow();
+})();
