@@ -148,7 +148,7 @@ body.focus-mode .read-tools{position:sticky;top:0;background:var(--bg,#141210);z
    sticky player bar when the page auto-scrolls to it. */
 .story-body p{scroll-margin-top:150px}
 .rw{border-radius:4px;padding:0 1px;transition:background .12s ease,color .12s ease}
-.rw-on{background:rgba(201,162,39,.42);color:#ffe9a8;box-shadow:0 0 0 2px rgba(201,162,39,.28)}
+.rw-on{background:linear-gradient(180deg,rgba(227,199,102,.58),rgba(201,162,39,.48));color:#ffe9a8;box-shadow:0 0 0 2px rgba(201,162,39,.28)}
 @media (max-width:1024px){.story-body p{scroll-margin-top:210px}}
 .video-block{max-width:820px;margin:26px auto;padding:0 20px}
 .video-block .vid-label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
