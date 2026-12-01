@@ -106,6 +106,89 @@
     onScroll();
   }
 
+  /* Sticky audio player (9th addition): pin it just under the site header.
+     The header is 70px on desktop, a two-row ~92px bar at <=1024px, and
+     hidden in focus mode — so measure its real height instead of guessing.
+     CSS carries a fallback top; this makes it exact. */
+  var audioBar = document.querySelector(".audio-sticky");
+  var siteHeader = document.querySelector(".site-header");
+  function fitStickyAudio() {
+    if (!audioBar || !siteHeader) return;
+    audioBar.style.top = siteHeader.offsetHeight + "px";
+  }
+  if (audioBar) {
+    fitStickyAudio();
+    window.addEventListener("resize", fitStickyAudio);
+  }
+
+  /* Read-along (7th addition): highlight the spoken word in sync with the
+     narration (gold, karaoke style) and auto-scroll to keep the current
+     line visible. Pausing pauses the highlight; seeking jumps it.
+     Only runs on stories that have word timings (.rw spans). */
+  var storyAudio = document.getElementById("story-audio");
+  var rwSpans = document.querySelectorAll(".story-body .rw");
+  if (storyAudio && rwSpans.length) {
+    var rwIdx = -1, rwCur = null;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function rwFind(t) {
+      var lo = 0, hi = rwSpans.length - 1, ans = -1;
+      while (lo <= hi) {
+        var mid = (lo + hi) >> 1;
+        var s = parseFloat(rwSpans[mid].dataset.s), e = parseFloat(rwSpans[mid].dataset.e);
+        if (t < s) hi = mid - 1;
+        else if (t >= e) lo = mid + 1;
+        else { ans = mid; break; }
+      }
+      return ans;
+    }
+    function rwTick() {
+      var i = rwFind(storyAudio.currentTime);
+      if (i === rwIdx) return;
+      if (rwCur) rwCur.classList.remove("rw-on");
+      rwIdx = i;
+      rwCur = i >= 0 ? rwSpans[i] : null;
+      if (!rwCur) return;
+      rwCur.classList.add("rw-on");
+      if (storyAudio.paused) return; /* pause freezes highlight + scroll */
+      var p = rwCur.closest("p");
+      if (!p) return;
+      var r = p.getBoundingClientRect();
+      var headH = siteHeader ? siteHeader.offsetHeight : 0;
+      var barH = audioBar ? audioBar.offsetHeight : 0;
+      if (r.top < headH + barH + 12 || r.bottom > window.innerHeight - 12) {
+        p.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      }
+    }
+    /* Sync accuracy (2026-12-01): timeupdate fires only ~4x/second, which
+       can lag a ~300ms word — so drive the highlight from
+       requestAnimationFrame (~60fps) while playing, with timeupdate as a
+       fallback (rAF throttles in background tabs). Exactly one word is
+       ever highlighted: rwFind returns the single word whose [start,end)
+       contains currentTime, and the previous word is cleared first. */
+    var rwRaf = null;
+    function rwLoop() {
+      rwTick();
+      if (!storyAudio.paused && !storyAudio.ended) {
+        rwRaf = requestAnimationFrame(rwLoop);
+      } else {
+        rwRaf = null;
+      }
+    }
+    storyAudio.addEventListener("timeupdate", rwTick);
+    storyAudio.addEventListener("seeked", rwTick);
+    storyAudio.addEventListener("play", function () {
+      rwTick();
+      if (!rwRaf) rwRaf = requestAnimationFrame(rwLoop);
+    });
+    storyAudio.addEventListener("pause", function () {
+      if (rwRaf) { cancelAnimationFrame(rwRaf); rwRaf = null; }
+    });
+    storyAudio.addEventListener("ended", function () {
+      if (rwRaf) { cancelAnimationFrame(rwRaf); rwRaf = null; }
+      if (rwCur) { rwCur.classList.remove("rw-on"); rwCur = null; rwIdx = -1; }
+    });
+  }
+
   /* Copy link share button */
   document.querySelectorAll("[data-copy-link]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -151,11 +234,13 @@
     focusBtn.setAttribute("aria-pressed", on ? "true" : "false");
     focusBtn.textContent = on ? "Exit focus" : "Focus mode";
     if (on) window.scrollTo({ top: 0, behavior: "smooth" });
+    fitStickyAudio(); /* header hides/shows, so the player offset changes */
   });
 
   /* Auto-translate: read the story in the visitor's browser language.
-     Source language comes from <html lang>; the Language select and the
-     first-visit auto-detect both set a googtrans cookie and reload. */
+     Source language comes from <html lang>. The official Google Translate
+     widget in the header translates in place; first visits auto-translate
+     once via a googtrans cookie + reload. */
   var LANGS = [
     ["en", "English"], ["ur", "Urdu"], ["hi", "Hindi"], ["es", "Español"],
     ["fr", "Français"], ["ar", "العربية"], ["pt", "Português"], ["de", "Deutsch"],
@@ -174,36 +259,165 @@
   function langSupported(code) {
     return LANGS.some(function (l) { return l[0] === code; });
   }
-  var langSel = document.getElementById("lang-select");
-  if (langSel) {
-    LANGS.forEach(function (l) {
-      var o = document.createElement("option");
-      o.value = l[0]; o.textContent = l[1];
-      langSel.appendChild(o);
-    });
-    var cur = readGoogtrans();
-    var curTarget = "";
-    if (cur) { var parts = cur.split("/"); curTarget = parts[2] || ""; }
-    langSel.value = curTarget || srcLang;
-    langSel.addEventListener("change", function () {
-      var target = langSel.value;
-      writeGoogtrans("/" + srcLang + "/" + target);
+  /* First visit: translate automatically to the visitor's browser language */
+  if (!readGoogtrans()) {
+    var bl = (navigator.language || navigator.userLanguage || "en").split("-")[0];
+    if (bl === "zh") bl = "zh-CN";
+    if (langSupported(bl) && bl !== srcLang) {
+      writeGoogtrans("/" + srcLang + "/" + bl);
       location.reload();
-    });
-    /* First visit: translate automatically to the browser language */
-    if (!cur) {
-      var bl = (navigator.language || navigator.userLanguage || "en").split("-")[0];
-      if (bl === "zh") bl = "zh-CN";
-      if (langSupported(bl) && bl !== srcLang) {
-        writeGoogtrans("/" + srcLang + "/" + bl);
-        location.reload();
-      }
     }
   }
+  /* Web Share API (story pages) — falls back to copy link */
+  document.querySelectorAll("[data-share]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var url = btn.getAttribute("data-share-url");
+      var title = btn.getAttribute("data-share-title") || document.title;
+      if (navigator.share) {
+        navigator.share({ title: title, text: title, url: url }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          btn.textContent = "Link copied";
+          setTimeout(function () { btn.textContent = "Share"; }, 2200);
+        }, function () {});
+      }
+    });
+  });
+
+  /* Surprise me — open a random story */
+  document.querySelectorAll("[data-surprise]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var urls = window.SAGA_RANDOM_URLS || [];
+      if (urls.length) {
+        window.location.href = urls[Math.floor(Math.random() * urls.length)];
+      }
+    });
+  });
+
+  /* Finder — 3-question story matcher */
+  var finder = document.getElementById("finder");
+  if (finder && window.SAGA_FINDER_DATA) {
+    var fData = window.SAGA_FINDER_DATA;
+    var fAnswers = {};
+    var fSteps = finder.querySelectorAll(".finder-step");
+    var fResult = document.getElementById("finder-result");
+    function fShowStep(n) {
+      fSteps.forEach(function (el, i) { el.style.display = i === n ? "" : "none"; });
+      if (fResult) fResult.style.display = "none";
+    }
+    function fScore(st) {
+      var sc = 0;
+      var whoMap = {
+        family: ["Family Betrayal", "Hidden Wealth", "Native American's", "Native Stories"],
+        partner: ["Family Betrayal"],
+        boss: ["Justice Served"],
+        friend: ["Family Betrayal", "Justice Served"],
+        stranger: ["Justice Served", "Judge Stories"]
+      };
+      var whatMap = {
+        money: ["money", "inheritance", "stole", "forged", "deeds", "bank"],
+        lies: ["lies", "framed", "forged", "accused", "signature"],
+        house: ["house", "home", "deed", "land"],
+        job: ["boss", "job", "work", "fired", "signature"],
+        talent: ["talent", "sang", "music", "painted", "voice"]
+      };
+      var endMap = {
+        justice: ["Justice Served", "Judge Stories"],
+        quiet: ["Hidden Wealth", "Talent Stories", "Native Stories"],
+        fresh: ["American's Got Talent", "Talent Stories", "Spanish Stories"]
+      };
+      if ((whoMap[fAnswers.who] || []).indexOf(st.category) !== -1) sc += 2;
+      var hay = (st.tags.join(" ") + " " + st.title + " " + st.excerpt).toLowerCase();
+      (whatMap[fAnswers.what] || []).forEach(function (k) { if (hay.indexOf(k) !== -1) sc += 1; });
+      if ((endMap[fAnswers.end] || []).indexOf(st.category) !== -1) sc += 1;
+      return sc;
+    }
+    function fShowResult() {
+      var best = null, bestScore = -1;
+      fData.forEach(function (st) {
+        var sc = fScore(st);
+        if (sc > bestScore) { bestScore = sc; best = st; }
+      });
+      if (!best) best = fData[0];
+      fSteps.forEach(function (el) { el.style.display = "none"; });
+      if (fResult) {
+        fResult.style.display = "";
+        var t = fResult.querySelector(".finder-title");
+        var e = fResult.querySelector(".finder-excerpt");
+        var a = fResult.querySelector(".finder-link");
+        var fl = fResult.querySelector(".finder-fig-link");
+        var im = fResult.querySelector(".finder-img");
+        if (t) t.textContent = best.title;
+        if (e) e.textContent = best.excerpt;
+        if (a) a.href = best.url;
+        if (fl) fl.href = best.url;
+        if (im) { im.src = best.thumb; im.alt = best.title; }
+      }
+    }
+    finder.querySelectorAll("[data-q]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        fAnswers[btn.getAttribute("data-q")] = btn.getAttribute("data-val");
+        var next = parseInt(btn.getAttribute("data-next"), 10);
+        if (isNaN(next)) { fShowResult(); } else { fShowStep(next); }
+      });
+    });
+    finder.querySelectorAll("[data-back]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        fShowStep(parseInt(btn.getAttribute("data-back"), 10));
+      });
+    });
+    var againBtn = document.getElementById("finder-again");
+    if (againBtn) againBtn.addEventListener("click", function () { fAnswers = {}; fShowStep(0); });
+    fShowStep(0);
+  }
+
+  /* Live client-side search — search page AND homepage bar.
+     Searches title, category/type, protagonist, setting, excerpt and tags.
+     Every word typed must match somewhere in the story's fields. */
+  function bindLiveSearch(pageId, inputId, outId, noteId, hint) {
+    var page = document.getElementById(pageId);
+    if (!page || !window.SAGA_SEARCH_INDEX) return;
+    var sIdx = window.SAGA_SEARCH_INDEX;
+    var sInput = document.getElementById(inputId);
+    var sOut = document.getElementById(outId);
+    var sNote = document.getElementById(noteId);
+    function escHtml(x) {
+      return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function sRender(q) {
+      q = (q || "").trim().toLowerCase();
+      if (!q) {
+        sOut.innerHTML = "";
+        if (sNote) sNote.textContent = hint + " — " + sIdx.length + " stories to search.";
+        return;
+      }
+      var hits = sIdx.filter(function (st) {
+        var hay = (st.title + " " + st.excerpt + " " + st.tags.join(" ") + " " + st.protagonist + " " + st.setting + " " + st.category).toLowerCase();
+        return q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+      });
+      if (sNote) sNote.textContent = hits.length + (hits.length === 1 ? " story found" : " stories found");
+      if (hits.length === 0) {
+        sOut.innerHTML = '<div class="search-empty"><h3>No stories match &ldquo;' + escHtml(q) + '&rdquo;</h3><p>Try a different title, story type, person or place — or <a href="index.html">browse all categories</a>.</p></div>';
+        return;
+      }
+      sOut.innerHTML = hits.map(function (st) {
+        return '<article class="card"><a class="card-fig" href="' + escHtml(st.url) + '"><img src="' + escHtml(st.thumb) + '" alt="" loading="lazy" width="1280" height="720"></a><div class="card-body"><span class="cat-chip">' + escHtml(st.category) + '</span><h3><a href="' + escHtml(st.url) + '">' + escHtml(st.title) + '</a></h3><p class="ex">' + escHtml(st.excerpt) + '</p><div class="card-meta"><span>' + st.read_minutes + ' min read</span></div><a class="read-link" href="' + escHtml(st.url) + '">Read the story &rarr;</a></div></article>';
+      }).join("");
+    }
+    if (sInput) sInput.addEventListener("input", function () { sRender(sInput.value); });
+    sRender("");
+  }
+  bindLiveSearch("search-page", "search-page-input", "search-results", "search-count", "Type a name, a place, or a word from a story");
+  bindLiveSearch("home-search", "home-search-input", "home-search-results", "home-search-count", "Search by title, type, person or place");
 })();
 
-/* Google Translate widget (hidden — the Language select above drives it) */
+/* Official Google Translate widget (the dropdown big sites use). */
 function googleTranslateElementInit() {
   var src = document.documentElement.getAttribute("lang") || "en";
-  new google.translate.TranslateElement({ pageLanguage: src, autoDisplay: false }, "google_translate_element");
+  new google.translate.TranslateElement({
+    pageLanguage: src,
+    includedLanguages: "en,ur,hi,es,fr,ar,pt,de,it,tr,id,bn,pa,ru,zh-CN,ja,ko,nl,pl",
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+    autoDisplay: false
+  }, "google_translate_element");
 }
