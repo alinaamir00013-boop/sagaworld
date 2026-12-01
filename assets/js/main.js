@@ -112,13 +112,22 @@
      CSS carries a fallback top; this makes it exact. */
   var audioBar = document.querySelector(".audio-sticky");
   var siteHeader = document.querySelector(".site-header");
+  var toolsRow = document.querySelector(".read-tools");
   function fitStickyAudio() {
     if (!audioBar || !siteHeader) return;
     audioBar.style.top = siteHeader.offsetHeight + "px";
   }
+  /* v9.4: the tools row sticks right under the player while audio plays —
+     measure both heights instead of guessing (same pattern as the player). */
+  function fitStickyTools() {
+    if (!toolsRow || !audioBar || !siteHeader) return;
+    toolsRow.style.top = (siteHeader.offsetHeight + audioBar.offsetHeight) + "px";
+  }
   if (audioBar) {
     fitStickyAudio();
+    fitStickyTools();
     window.addEventListener("resize", fitStickyAudio);
+    window.addEventListener("resize", fitStickyTools);
   }
 
   /* Read-along (7th addition): highlight the spoken word in sync with the
@@ -228,6 +237,7 @@
     }
     function apSetPlaying() {
       var playing = !storyAudio.paused && !storyAudio.ended;
+      fitStickyTools(); /* exact row offset before it sticks */
       audioBar.classList.toggle("playing", playing);
       document.body.classList.toggle("audio-playing", playing);
       apPlayBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
@@ -356,6 +366,7 @@
     focusBtn.textContent = on ? "Exit focus" : "Focus mode";
     if (on) window.scrollTo({ top: 0, behavior: "smooth" });
     fitStickyAudio(); /* header hides/shows, so the player offset changes */
+    fitStickyTools(); /* tools row offset changes with it */
   });
 
   /* Web Share API (story pages) — falls back to copy link */
