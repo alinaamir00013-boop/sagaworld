@@ -237,37 +237,6 @@
     fitStickyAudio(); /* header hides/shows, so the player offset changes */
   });
 
-  /* Auto-translate: read the story in the visitor's browser language.
-     Source language comes from <html lang>. The official Google Translate
-     widget in the header translates in place; first visits auto-translate
-     once via a googtrans cookie + reload. */
-  var LANGS = [
-    ["en", "English"], ["ur", "Urdu"], ["hi", "Hindi"], ["es", "Español"],
-    ["fr", "Français"], ["ar", "العربية"], ["pt", "Português"], ["de", "Deutsch"],
-    ["it", "Italiano"], ["tr", "Türkçe"], ["id", "Bahasa Indonesia"], ["bn", "বাংলা"],
-    ["pa", "ਪੰਜਾਬੀ"], ["ru", "Русский"], ["zh-CN", "中文 (简体)"], ["ja", "日本語"],
-    ["ko", "한국어"], ["nl", "Nederlands"], ["pl", "Polski"]
-  ];
-  var srcLang = (document.documentElement.getAttribute("lang") || "en").split("-")[0];
-  function readGoogtrans() {
-    var m = document.cookie.match(/(?:^|;)\s*googtrans=([^;]*)/);
-    return m ? decodeURIComponent(m[1]) : "";
-  }
-  function writeGoogtrans(val) {
-    document.cookie = "googtrans=" + encodeURIComponent(val) + "; path=/";
-  }
-  function langSupported(code) {
-    return LANGS.some(function (l) { return l[0] === code; });
-  }
-  /* First visit: translate automatically to the visitor's browser language */
-  if (!readGoogtrans()) {
-    var bl = (navigator.language || navigator.userLanguage || "en").split("-")[0];
-    if (bl === "zh") bl = "zh-CN";
-    if (langSupported(bl) && bl !== srcLang) {
-      writeGoogtrans("/" + srcLang + "/" + bl);
-      location.reload();
-    }
-  }
   /* Web Share API (story pages) — falls back to copy link */
   document.querySelectorAll("[data-share]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -410,14 +379,3 @@
   bindLiveSearch("search-page", "search-page-input", "search-results", "search-count", "Type a name, a place, or a word from a story");
   bindLiveSearch("home-search", "home-search-input", "home-search-results", "home-search-count", "Search by title, type, person or place");
 })();
-
-/* Official Google Translate widget (the dropdown big sites use). */
-function googleTranslateElementInit() {
-  var src = document.documentElement.getAttribute("lang") || "en";
-  new google.translate.TranslateElement({
-    pageLanguage: src,
-    includedLanguages: "en,ur,hi,es,fr,ar,pt,de,it,tr,id,bn,pa,ru,zh-CN,ja,ko,nl,pl",
-    layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-    autoDisplay: false
-  }, "google_translate_element");
-}
