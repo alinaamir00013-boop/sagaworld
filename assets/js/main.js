@@ -128,7 +128,7 @@
   var storyAudio = document.getElementById("story-audio");
   var rwSpans = document.querySelectorAll(".story-body .rw");
   if (storyAudio && rwSpans.length) {
-    var rwIdx = -1, rwCur = null, rwNext = null;
+    var rwIdx = -1, rwCur = null;
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function rwFind(t) {
       var lo = 0, hi = rwSpans.length - 1, ans = -1;
@@ -143,21 +143,12 @@
     }
     function rwTick() {
       var i = rwFind(storyAudio.currentTime);
-      if (i !== rwIdx) {
-        if (rwCur) rwCur.classList.remove("rw-on");
-        if (rwNext) rwNext.classList.remove("rw-next");
-        rwIdx = i;
-        rwCur = i >= 0 ? rwSpans[i] : null;
-        rwNext = i >= 0 && i + 1 < rwSpans.length ? rwSpans[i + 1] : null;
-        if (rwNext) rwNext.classList.add("rw-next");
-        if (!rwCur) return;
-        rwCur.classList.add("rw-on");
-      }
+      if (i === rwIdx) return;
+      if (rwCur) rwCur.classList.remove("rw-on");
+      rwIdx = i;
+      rwCur = i >= 0 ? rwSpans[i] : null;
       if (!rwCur) return;
-      /* Premium karaoke fill: how far through the current word the audio is (0..1). */
-      var ws = parseFloat(rwCur.dataset.s), we = parseFloat(rwCur.dataset.e);
-      var wp = we > ws ? (storyAudio.currentTime - ws) / (we - ws) : 0;
-      rwCur.style.setProperty("--p", Math.min(1, Math.max(0, wp)).toFixed(3));
+      rwCur.classList.add("rw-on");
       if (storyAudio.paused) return; /* pause freezes highlight + scroll */
       var p = rwCur.closest("p");
       if (!p) return;
@@ -195,7 +186,6 @@
     storyAudio.addEventListener("ended", function () {
       if (rwRaf) { cancelAnimationFrame(rwRaf); rwRaf = null; }
       if (rwCur) { rwCur.classList.remove("rw-on"); rwCur = null; rwIdx = -1; }
-      if (rwNext) { rwNext.classList.remove("rw-next"); rwNext = null; }
     });
   }
 
