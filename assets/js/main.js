@@ -152,4 +152,58 @@
     focusBtn.textContent = on ? "Exit focus" : "Focus mode";
     if (on) window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  /* Auto-translate: read the story in the visitor's browser language.
+     Source language comes from <html lang>; the Language select and the
+     first-visit auto-detect both set a googtrans cookie and reload. */
+  var LANGS = [
+    ["en", "English"], ["ur", "Urdu"], ["hi", "Hindi"], ["es", "Español"],
+    ["fr", "Français"], ["ar", "العربية"], ["pt", "Português"], ["de", "Deutsch"],
+    ["it", "Italiano"], ["tr", "Türkçe"], ["id", "Bahasa Indonesia"], ["bn", "বাংলা"],
+    ["pa", "ਪੰਜਾਬੀ"], ["ru", "Русский"], ["zh-CN", "中文 (简体)"], ["ja", "日本語"],
+    ["ko", "한국어"], ["nl", "Nederlands"], ["pl", "Polski"]
+  ];
+  var srcLang = (document.documentElement.getAttribute("lang") || "en").split("-")[0];
+  function readGoogtrans() {
+    var m = document.cookie.match(/(?:^|;)\s*googtrans=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function writeGoogtrans(val) {
+    document.cookie = "googtrans=" + encodeURIComponent(val) + "; path=/";
+  }
+  function langSupported(code) {
+    return LANGS.some(function (l) { return l[0] === code; });
+  }
+  var langSel = document.getElementById("lang-select");
+  if (langSel) {
+    LANGS.forEach(function (l) {
+      var o = document.createElement("option");
+      o.value = l[0]; o.textContent = l[1];
+      langSel.appendChild(o);
+    });
+    var cur = readGoogtrans();
+    var curTarget = "";
+    if (cur) { var parts = cur.split("/"); curTarget = parts[2] || ""; }
+    langSel.value = curTarget || srcLang;
+    langSel.addEventListener("change", function () {
+      var target = langSel.value;
+      writeGoogtrans("/" + srcLang + "/" + target);
+      location.reload();
+    });
+    /* First visit: translate automatically to the browser language */
+    if (!cur) {
+      var bl = (navigator.language || navigator.userLanguage || "en").split("-")[0];
+      if (bl === "zh") bl = "zh-CN";
+      if (langSupported(bl) && bl !== srcLang) {
+        writeGoogtrans("/" + srcLang + "/" + bl);
+        location.reload();
+      }
+    }
+  }
 })();
+
+/* Google Translate widget (hidden — the Language select above drives it) */
+function googleTranslateElementInit() {
+  var src = document.documentElement.getAttribute("lang") || "en";
+  new google.translate.TranslateElement({ pageLanguage: src, autoDisplay: false }, "google_translate_element");
+}
