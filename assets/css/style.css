@@ -212,9 +212,9 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
   .grid{grid-template-columns:repeat(2,1fr);gap:20px}
   .foot-grid{grid-template-columns:1fr 1fr}
 }
-/* Header goes two-row (logo + Menu on row 1, translate widget on row 2) at
-   <=1024px: the desktop row (brand + 5 nav links + widget) needs ~900px and
-   overflowed below that. Nav dropdown anchors to the header bottom. */
+/* Header goes compact at <=1024px: the desktop row (brand + 5 nav links)
+   needs ~900px and overflowed below that. Nav dropdown anchors to the
+   header bottom. */
 @media (max-width:1024px){
   .header-in{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:10px;row-gap:8px}
   .menu-btn{display:block}
@@ -224,7 +224,6 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
   .wordmark{font-size:22px}
   .brand-mark{width:34px;height:34px;padding:3px}
   .tagline{font-size:8.5px;letter-spacing:.22em}
-  .lang-wrap{order:3;flex:1 1 100%;margin-left:0;justify-content:flex-end}
 }
 @media (max-width:600px){
   body{font-size:16px}
@@ -241,13 +240,6 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
   .tagline{display:none}
   .wordmark{font-size:19px}
 }
-
-/* ---------- language translate (official Google widget) ---------- */
-.lang-wrap{display:flex;align-items:center;gap:8px;margin-left:14px}
-#google_translate_element{line-height:0}
-.goog-te-gadget-simple{border-radius:999px!important;border:1px solid var(--line-strong)!important;font-size:13px!important;padding:3px 6px!important;max-width:170px}
-.goog-te-banner-frame{display:none!important}
-body{top:0!important}
 
 /* ---------- v9: NEW badge, featured, audio, finder, search, hubs ---------- */
 .badge-new{position:absolute;top:12px;right:12px;background:var(--gold);color:#141210;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
