@@ -409,7 +409,7 @@
     function fScore(st) {
       var sc = 0;
       var whoMap = {
-        family: ["Family Betrayal", "Hidden Wealth", "Native American's", "Native Stories"],
+        family: ["Family Betrayal", "Hidden Wealth", "Native American's"],
         partner: ["Family Betrayal"],
         boss: ["Justice Served"],
         friend: ["Family Betrayal", "Justice Served"],
@@ -424,8 +424,8 @@
       };
       var endMap = {
         justice: ["Justice Served", "Judge Stories"],
-        quiet: ["Hidden Wealth", "Talent Stories", "Native Stories"],
-        fresh: ["American's Got Talent", "Talent Stories", "Spanish Stories"]
+        quiet: ["Hidden Wealth"],
+        fresh: ["American's Got Talent", "Spanish Stories"]
       };
       if ((whoMap[fAnswers.who] || []).indexOf(st.category) !== -1) sc += 2;
       var hay = (st.tags.join(" ") + " " + st.title + " " + st.excerpt).toLowerCase();
