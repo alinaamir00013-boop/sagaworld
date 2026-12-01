@@ -105,7 +105,7 @@ body.focus-mode .read-tools{position:sticky;top:0;background:var(--bg,#141210);z
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
 .card:hover{transform:translateY(-6px);border-color:rgba(201,162,39,.55);box-shadow:0 20px 44px rgba(0,0,0,.5)}
 .card.hidden-card{display:none}
-.card-fig{overflow:hidden;position:relative}
+.card-fig{overflow:hidden;position:relative;background:var(--bg3)}
 .card-fig img{width:100%;height:auto;display:block;transition:transform .5s ease}
 .card:hover .card-fig img{transform:scale(1.06)}
 .card-fig .num{position:absolute;right:12px;bottom:10px;background:rgba(20,18,16,.82);border:1px solid rgba(242,237,230,.25);color:var(--gold-soft);font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 10px;border-radius:999px}
@@ -195,7 +195,7 @@ body.focus-mode .read-tools{position:sticky;top:0;background:var(--bg,#141210);z
 .hero .lede,.hero .meta-row,.hero .btn-row{animation:fadeUp .8s ease .12s both}
 .hero-fig{animation:fadeUp .9s ease .15s both,glowPulse 5s ease-in-out 1.2s infinite}
 .wm-saga{background-size:200% 100%;animation:shimmer 6s ease-in-out infinite}
-html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+html.js .reveal{opacity:1;transform:none}
 html.js .reveal.visible{opacity:1;transform:translateY(0)}
 html.js .grid .card:nth-child(3n+2){transition-delay:.06s}
 html.js .grid .card:nth-child(3n){transition-delay:.12s}
