@@ -560,20 +560,23 @@
       setFollowState("site"); // in-site-only follow; push activates once the Worker is configured
       return;
     }
+    setFollowState("push"); paintFollowButtons(); // instant: show Following at once, verify in background
     var reg, sub;
     try {
       reg = await navigator.serviceWorker.register("/sw.js");
     } catch (e) {
+      setFollowState(""); paintFollowButtons();
       flashLabel(btn, "Follow failed — try again");
       return;
     }
     var permission = "default";
     try { permission = await Notification.requestPermission(); } catch (e) {}
     if (permission === "denied") {
+      setFollowState(""); paintFollowButtons();
       flashLabel(btn, "Blocked — allow notifications in site settings");
       return;
     }
-    if (permission !== "granted") return; // dismissed: leave unfollowed
+    if (permission !== "granted") { setFollowState(""); paintFollowButtons(); return; } // dismissed: leave unfollowed
     try {
       sub = await reg.pushManager.getSubscription();
       if (!sub) {
@@ -591,11 +594,14 @@
       setFollowState("push");
     } catch (e) {
       try { if (sub) await sub.unsubscribe(); } catch (e2) {}
+      setFollowState(""); paintFollowButtons();
       flashLabel(btn, "Follow failed — try again");
     }
   }
   async function followOff() {
-    if (followState() === "push" && PUSH_CONFIGURED) {
+    var wasPush = followState() === "push";
+    setFollowState(""); paintFollowButtons(); // instant: show Follow at once, unsubscribe in background
+    if (wasPush && PUSH_CONFIGURED) {
       try {
         var reg = await navigator.serviceWorker.getRegistration();
         var sub = reg ? await reg.pushManager.getSubscription() : null;
