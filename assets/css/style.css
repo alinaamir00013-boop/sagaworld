@@ -66,6 +66,21 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .cat-meta{color:var(--faint);font-size:13.5px;padding:0 14px 14px}
 .cat-meta b{color:var(--gold-soft);font-weight:700}
 
+/* ---------- reader tools + FAQ (v6) ---------- */
+.read-tools{max-width:680px;margin:18px auto 0;padding:0 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.read-tools .tool-btn{font:inherit;font-size:14px;font-weight:700;color:var(--gold-soft);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;cursor:pointer}
+.read-tools .tool-btn:hover{border-color:var(--gold);color:var(--gold)}
+.read-tools .tool-note{color:var(--faint);font-size:13px}
+body.fs-sm .story-body p{font-size:16.5px}
+body.fs-lg .story-body p{font-size:20.5px}
+body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumbs,body.focus-mode .tags-row,body.focus-mode .share-row,body.focus-mode .next-block,body.focus-mode .faq-block{display:none}
+body.focus-mode .read-tools{position:sticky;top:0;background:var(--bg,#141210);z-index:20;padding-top:12px;padding-bottom:12px}
+.faq-block{max-width:680px;margin:0 auto;padding:34px 20px 10px}
+.faq-block details{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--card)}
+.faq-block summary{cursor:pointer;font-weight:700;padding:14px 16px;font-size:16px}
+.faq-block summary::marker{color:var(--gold)}
+.faq-block details p{padding:0 16px 14px;color:var(--faint);line-height:1.7;margin:0}
+
 /* ---------- toolbar: filters + search ---------- */
 .toolbar{padding:26px 0 8px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .section-title{font-family:var(--display);font-size:30px;font-weight:900}
