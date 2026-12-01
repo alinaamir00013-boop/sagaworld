@@ -105,9 +105,25 @@
   <figure class="story-hero reveal"><img src="../assets/thumbs/the-janitors-daughter-sang-and-the-buzzer-turned-gold.jpg" alt="They Laughed When the Janitor&#x27;s Daughter Walked On Stage — Then She Sang and the Room Stood Up…" width="1280" height="720"></figure>
   <div class="audio-sticky">
     <div class="audio-sticky-in">
+      <img class="ap-art" src="../assets/thumbs/the-janitors-daughter-sang-and-the-buzzer-turned-gold.jpg" alt="" width="48" height="48">
       <span class="audio-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>Audio Books</span>
+      <span class="ap-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="audio-title" title="They Laughed When the Janitor&#x27;s Daughter Walked On Stage — Then She Sang and the Room Stood Up…">They Laughed When the Janitor&#x27;s Daughter…</span>
-      <audio id="story-audio" controls preload="metadata" src="../assets/audio/the-janitors-daughter-sang-and-the-buzzer-turned-gold.mp3"></audio>
+      <button type="button" class="ap-btn ap-back" id="ap-back" aria-label="Back 15 seconds"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><polyline points="3 4 3 9 8 9"/></svg><span class="ap-15">15</span></button>
+      <button type="button" class="ap-btn ap-play" id="ap-play" aria-label="Play"><svg class="ic-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ic-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button type="button" class="ap-btn ap-fwd" id="ap-fwd" aria-label="Forward 15 seconds"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 4 21 9 16 9"/></svg><span class="ap-15">15</span></button>
+      <button type="button" class="ap-chip" id="ap-speed" aria-label="Playback speed">1&times;</button>
+      <button type="button" class="ap-chip" id="ap-sleep" aria-label="Sleep timer">Sleep</button>
+      <button type="button" class="ap-btn ap-mute" id="ap-mute" aria-label="Mute or unmute"><svg class="ic-vol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="ic-mut" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button>
+      <div class="ap-prog-wrap">
+        <div class="ap-progress" id="ap-progress" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="ap-buffered" id="ap-buffered"></div>
+          <div class="ap-played" id="ap-played"></div>
+          <div class="ap-knob" id="ap-knob"></div>
+        </div>
+        <div class="ap-times"><span id="ap-cur">0:00</span><span id="ap-dur">0:00</span></div>
+      </div>
+      <audio id="story-audio" preload="metadata" src="../assets/audio/the-janitors-daughter-sang-and-the-buzzer-turned-gold.mp3"></audio>
     </div>
   </div>
   <div class="read-tools" role="group" aria-label="Reading options">
