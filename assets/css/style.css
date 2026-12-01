@@ -172,6 +172,7 @@ body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumb
 .share-btn.copied{background:var(--gold);border-color:var(--gold);color:#141210}
 .next-block{max-width:1180px;margin:0 auto;padding:52px 20px 60px}
 .next-block .grid{padding-bottom:0}
+.next-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:0}
 .next-label{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px}
 
 /* ---------- about ---------- */
