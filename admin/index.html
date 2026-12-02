@@ -9,7 +9,7 @@
   :root{--bg:#141210;--surface:#1d1a17;--line:#2e2a26;--crimson:#c1272d;
         --gold:#c9a227;--text:#f2ede6;--muted:#b3a99c}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);
+  body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
        line-height:1.55}
   .wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px}
@@ -25,10 +25,10 @@
      inside its rounded shape — overflow:hidden + border-radius on the
      button itself, and only INSET shadows/outlines, never outset, so no
      colour or glow ever bleeds outside the button. */
-  button{overflow:hidden}
+  button{overflow:hidden;-webkit-tap-highlight-color:transparent}
   .tab{flex:1;padding:11px 6px;font-size:14px;font-weight:700;color:var(--muted);
        background:var(--surface);border:1px solid var(--line);border-bottom:0;
-       border-radius:10px 10px 0 0;cursor:pointer;overflow:hidden}
+       border-radius:10px 10px 0 0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
   .tab:hover{background:#211d1a;box-shadow:inset 0 0 0 1px var(--line)}
   .tab:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
   .tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
@@ -50,7 +50,7 @@
   .wordcount{font-size:13px;color:var(--muted);margin-top:6px}
   .wordcount.ok{color:var(--gold)}
   button[type=submit]{margin-top:22px;width:100%;padding:13px;font-size:16px;font-weight:700;
-       color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer;overflow:hidden}
+       color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
   button[type=submit]:hover{background:#a81f24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
   button[type=submit]:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
   button[type=submit]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
@@ -76,16 +76,27 @@
   .live-recent ul{margin:6px 0 0;padding-left:20px;font-size:14px}
   .live-recent li{margin:4px 0}
   .live-recent a{color:var(--gold);font-weight:700}
-  .live-recent-scroll{max-height:110px;overflow-y:auto;margin-top:6px;padding-right:2px;
-        border:1px solid var(--line);border-radius:8px;background:#141210;
-        scrollbar-width:thin;scrollbar-color:#3a332e transparent}
-  .live-recent .live-recent-scroll ul{margin:0;padding:8px 10px 8px 20px;font-size:14px}
-  .live-recent-scroll::-webkit-scrollbar{width:6px}
-  .live-recent-scroll::-webkit-scrollbar-thumb{background:#3a332e;border-radius:3px}
-  .live-recent-scroll::-webkit-scrollbar-track{background:transparent}
+  /* Premium Recent scroll box — hidden scrollbar, gold top edge, soft
+     charcoal gradient, hairline gold dividers, hover tint (inset only)
+     and a bottom fade so the user can tell there is more to scroll. */
+  .live-recent-scroll{position:relative;max-height:110px;overflow-y:auto;margin-top:6px;
+        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:8px;
+        background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
+        scrollbar-width:none;-ms-overflow-style:none}
+  .live-recent-scroll::-webkit-scrollbar{width:0;height:0;display:none}
+  .live-recent .live-recent-scroll ul{margin:0;padding:4px 8px;list-style:none;font-size:14px}
+  .live-recent .live-recent-scroll li{margin:0;padding:7px 6px;
+        border-top:1px solid rgba(201,162,39,.12)}
+  .live-recent .live-recent-scroll li:first-child{border-top:0}
+  .live-recent .live-recent-scroll li:hover{background:rgba(201,162,39,.06);border-radius:6px}
+  .live-recent .live-recent-scroll a{color:#f5e6b8;font-weight:700}
+  .live-recent .live-recent-scroll .live-time{color:#a89a6d}
+  .live-recent-scroll::after{content:"";position:sticky;bottom:0;z-index:1;display:block;
+        height:20px;margin-top:-20px;pointer-events:none;
+        background:linear-gradient(180deg,rgba(20,18,16,0) 0%,rgba(20,18,16,.75) 100%)}
   /* Delete icon beside each published post in Recent — same .icon-btn,
      sized down for the compact 14px list rows. */
-  .live-recent .icon-btn{display:inline-flex;vertical-align:middle;
+  .live-recent .icon-btn{display:inline-flex;vertical-align:middle;-webkit-tap-highlight-color:transparent;
        width:24px;height:24px;margin-left:6px}
   .live-recent .icon-btn svg{width:14px;height:14px}
   .live-time{color:var(--muted);font-size:13px}
@@ -109,13 +120,13 @@
   .admin-section textarea{min-height:90px}
   .admin-section form{background:transparent;border:0;border-radius:0;padding:0}
   .danger-btn{margin-top:16px;padding:11px 18px;font-size:15px;font-weight:700;
-        color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer;overflow:hidden}
+        color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
   .danger-btn:hover{background:#a81f24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
   .danger-btn:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
   .danger-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .danger-btn:disabled{opacity:.55;cursor:wait}
   .cancel-btn{margin-top:16px;margin-left:10px;padding:11px 18px;font-size:15px;font-weight:700;
-        color:var(--text);background:#2e2a26;border:1px solid var(--line);border-radius:8px;cursor:pointer;overflow:hidden}
+        color:var(--text);background:#2e2a26;border:1px solid var(--line);border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
   .cancel-btn:hover{background:#3a352f;box-shadow:inset 0 0 0 1px var(--line)}
   .cancel-btn:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
   .cancel-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
@@ -138,7 +149,7 @@
   .icon-btn{flex:0 0 auto;width:34px;height:34px;padding:0;display:flex;
        align-items:center;justify-content:center;color:var(--muted);
        background:transparent;border:1px solid var(--line);border-radius:8px;
-       cursor:pointer;overflow:hidden}
+       cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
   .icon-btn:hover{color:#ff9a9e;background:#241f1b;box-shadow:inset 0 0 0 1px var(--line)}
   .icon-btn:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
   .icon-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
@@ -170,7 +181,7 @@
         YouTube, TikTok, Instagram, Facebook, Reels, X,
         or any other platform — YouTube is social media too)</span></label>
       <input type="url" id="social-url" name="url" required
-             placeholder="https://www.youtube.com/watch?v=... or https://www.tiktok.com/@.../video/..."
+             placeholder="https://www.youtube.com/watch?v=AbC123XyZ09 or https://www.tiktok.com/@storyteller/video/7123456789012345678"
              autocomplete="off">
 
       <label for="category-social">Category</label>
@@ -214,7 +225,7 @@
 
       <label for="story-text">Your story</label>
       <textarea id="story-text" name="story_text" required
-        placeholder="My name is...&#10;&#10;It all started when..."></textarea>
+        placeholder="My name is Sarah, and this is the story of how my own brother tried to take everything from me. It all started on a Tuesday morning when my phone rang..."></textarea>
       <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
 
       <label for="thumb-file-custom">Thumbnail image <span class="hint">(optional — JPEG or PNG,
@@ -236,7 +247,7 @@
 
       <label for="cat-desc">Description <span class="hint">(optional)</span></label>
       <textarea id="cat-desc" name="description" rows="3"
-        placeholder="A short description of the category"></textarea>
+        placeholder="Stories of revenge, betrayal, and justice served."></textarea>
 
       <label for="cat-image">Category image <span class="hint">(optional — JPEG or PNG,
         up to 2 MB)</span></label>
