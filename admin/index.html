@@ -123,11 +123,26 @@
     .stat-label{font-size:10px;letter-spacing:.03em}
   }
 
-  /* Desktop layout (PC): same file, wider container, sections side by
+  /* PC layout (>1024px): same file, wider container, sections side by
      side. Mobile (below 900px) is unchanged — single column. The
      .publish-grid / .admin-grid wrappers are plain blocks on mobile, so
      they change nothing there. */
-  @media (min-width:900px){
+  /* Tablet (768-1024px): a distinct middle layout — roomier than mobile,
+     not the full PC layout. Form + Live status sit side by side; the two
+     short admin sections share a row and Delete-a-category spans the width. */
+  @media (min-width:768px) and (max-width:1024px){
+    .wrap{max-width:860px;padding:28px 24px 64px}
+    .stats{gap:10px}
+    .stat-box{padding:14px 6px 12px}
+    .stat-num{font-size:24px}
+    .stat-label{font-size:11px}
+    .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+    .publish-grid h1,.publish-grid .lede,.publish-grid .tabs,.publish-grid .tab-panel{grid-column:1;min-width:0}
+    .publish-grid .live{grid-column:2;grid-row:1 / -1}
+    .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+    .admin-grid #section-delete-category{grid-column:1 / -1}
+  }
+  @media (min-width:1025px){
     .wrap{max-width:1100px;padding:36px 32px 64px}
     .stats{gap:12px}
     .stat-box{padding:16px 8px 14px}

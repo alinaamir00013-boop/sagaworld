@@ -24,8 +24,14 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* ---------- Adsterra ad slots (mobile + PC) ---------- */
 .ad-slot{margin:24px auto;text-align:center;min-height:0}
 .ad-slot iframe{max-width:100%}
+/* Header banner by breakpoint (same 3 breakpoints as the layouts):
+   mobile <768px shows the 320x50, tablet 768-1024px and PC >1024px show
+   the 728x90 leaderboard (728 fits a 768px tablet; the iframe's
+   max-width:100% guards the scrollbar edge case so it never overflows).
+   In-content + footer stay 300x250 at every width; the native banner is
+   responsive; side rails stay 160x600 @1560px only (see below). */
 .ad-mobile{display:none}
-@media (max-width:1023px){.ad-pc{display:none}.ad-mobile{display:block}}
+@media (max-width:767px){.ad-pc{display:none}.ad-mobile{display:block}}
 /* PC side rails: 160x600 skyscraper ads in the empty space beside the
    1180px content. Hidden below 1560px (no room); fixed so they stay
    visible while scrolling. */
@@ -278,6 +284,20 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
 @media (max-width:380px){
   .tagline{display:none}
   .wordmark{font-size:19px}
+}
+/* ---------- tablet (768-1024px): its own layout, not stretched mobile,
+   not shrunk PC. Unifies the range: below 768px the mobile rules apply,
+   above 1024px the desktop rules apply. The header is already compact
+   (hamburger) at <=1024px, so it needs no tablet change. ---------- */
+@media (min-width:768px) and (max-width:1024px){
+  .wrap{max-width:960px}
+  .hero-grid{grid-template-columns:1fr;gap:30px}
+  .hero{padding:40px 0 32px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:22px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .story-body{max-width:720px}
+  .story-body p{font-size:18px}
+  .featured-card{grid-template-columns:1fr}
 }
 
 /* ---------- v9: NEW badge, featured, audio, finder, search, hubs ---------- */
