@@ -108,14 +108,20 @@
   /* Site stat boxes — Daily / Monthly / Lifetime / Follow. Numbers only,
      big gold numerals, minimal labels; same charcoal/gold premium card
      as the Live status card. Values come from GET /stats only. */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 22px}
   .stat-box{background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px;
-       padding:14px 6px 12px;text-align:center}
-  .stat-num{font-size:26px;font-weight:800;color:var(--gold-bright);
-       font-variant-numeric:tabular-nums;line-height:1.1}
-  .stat-label{font-size:12px;color:var(--muted);letter-spacing:.08em;
-       text-transform:uppercase;margin-top:4px}
+       padding:12px 4px 10px;text-align:center;min-width:0}
+  .stat-num{font-size:22px;font-weight:800;color:var(--gold-bright);
+       font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;overflow:hidden}
+  .stat-label{font-size:11px;color:var(--muted);letter-spacing:.06em;
+       text-transform:uppercase;margin-top:4px;white-space:nowrap;overflow:hidden}
+  @media (max-width:480px){
+    .stats{gap:6px}
+    .stat-box{padding:10px 2px 8px}
+    .stat-num{font-size:18px}
+    .stat-label{font-size:10px;letter-spacing:.03em}
+  }
   .live-empty{color:var(--muted);margin:0;font-size:14px}
   .live-recent{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
   .live-recent>b{color:var(--gold-bright);letter-spacing:.04em;font-size:14px}
@@ -218,6 +224,7 @@
     <div class="stat-box"><div class="stat-num" id="stat-monthly">0</div><div class="stat-label">Monthly</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-lifetime">0</div><div class="stat-label">Lifetime</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-follow">0</div><div class="stat-label">Follow</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-live">0</div><div class="stat-label">Live</div></div>
   </div>
 
   <h1>Post a story</h1>
@@ -606,6 +613,7 @@ function fetchStats() {
       setStat("stat-monthly", data.monthly);
       setStat("stat-lifetime", data.lifetime);
       setStat("stat-follow", data.followers);
+      setStat("stat-live", data.live);
     })
     .catch(function () { /* keep the last numbers; retry on the next poll */ });
 }
