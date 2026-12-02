@@ -9,7 +9,7 @@
   :root{--bg:#141210;--surface:#1d1a17;--line:#2e2a26;--crimson:#c1272d;
         --gold:#c9a227;--text:#f2ede6;--muted:#b3a99c}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;
+  body{margin:0;background:var(--bg);color:var(--text);
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
        line-height:1.55}
   .wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px}
@@ -21,17 +21,9 @@
   h1{font-size:22px;margin:0 0 6px}
   p.lede{color:var(--muted);margin:0 0 22px}
   .tabs{display:flex;gap:8px}
-  /* Button animation fix: every button clips its own click/hover animation
-     inside its rounded shape — overflow:hidden + border-radius on the
-     button itself, and only INSET shadows/outlines, never outset, so no
-     colour or glow ever bleeds outside the button. */
-  button{overflow:hidden;-webkit-tap-highlight-color:transparent}
   .tab{flex:1;padding:11px 6px;font-size:14px;font-weight:700;color:var(--muted);
        background:var(--surface);border:1px solid var(--line);border-bottom:0;
-       border-radius:10px 10px 0 0;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .tab:hover{background:#211d1a;box-shadow:inset 0 0 0 1px var(--line)}
-  .tab:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
-  .tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+       border-radius:10px 10px 0 0;cursor:pointer}
   .tab.active{color:var(--gold);background:#241f1b}
   .tab-panel{display:none}
   .tab-panel.active{display:block}
@@ -50,10 +42,7 @@
   .wordcount{font-size:13px;color:var(--muted);margin-top:6px}
   .wordcount.ok{color:var(--gold)}
   button[type=submit]{margin-top:22px;width:100%;padding:13px;font-size:16px;font-weight:700;
-       color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  button[type=submit]:hover{background:#a81f24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-  button[type=submit]:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
-  button[type=submit]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+       color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer}
   button[type=submit]:disabled{opacity:.55;cursor:wait}
   .status{margin-top:18px;padding:14px 16px;border-radius:8px;display:none;
           border:1px solid var(--line);background:#141210}
@@ -76,24 +65,6 @@
   .live-recent ul{margin:6px 0 0;padding-left:20px;font-size:14px}
   .live-recent li{margin:4px 0}
   .live-recent a{color:var(--gold);font-weight:700}
-  /* Premium Recent scroll box — hidden scrollbar, gold top edge, soft
-     charcoal gradient, hairline gold dividers, hover tint (inset only)
-     and a bottom fade so the user can tell there is more to scroll. */
-  .live-recent-scroll{position:relative;max-height:110px;overflow-y:auto;margin-top:6px;
-        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:8px;
-        background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
-        scrollbar-width:none;-ms-overflow-style:none}
-  .live-recent-scroll::-webkit-scrollbar{width:0;height:0;display:none}
-  .live-recent .live-recent-scroll ul{margin:0;padding:4px 8px;list-style:none;font-size:14px}
-  .live-recent .live-recent-scroll li{margin:0;padding:7px 6px;
-        border-top:1px solid rgba(201,162,39,.12)}
-  .live-recent .live-recent-scroll li:first-child{border-top:0}
-  .live-recent .live-recent-scroll li:hover{background:rgba(201,162,39,.06);border-radius:6px}
-  .live-recent .live-recent-scroll a{color:#f5e6b8;font-weight:700}
-  .live-recent .live-recent-scroll .live-time{color:#a89a6d}
-  .live-recent-scroll::after{content:"";position:sticky;bottom:0;z-index:1;display:block;
-        height:20px;margin-top:-20px;pointer-events:none;
-        background:linear-gradient(180deg,rgba(20,18,16,0) 0%,rgba(20,18,16,.75) 100%)}
   .live-time{color:var(--muted);font-size:13px}
   .live-detail{color:var(--muted);font-size:13px}
   .write-hint{margin:0 0 16px;padding:14px 16px;background:#141210;
@@ -108,48 +79,6 @@
   .howto ol{margin:0;padding-left:20px}
   .howto li{margin:4px 0}
   .private{margin-top:18px;font-size:13px;color:var(--muted)}
-  .admin-section{margin-top:26px;padding:20px 22px;background:var(--surface);
-        border:1px solid var(--line);border-radius:12px}
-  .admin-section h2{font-size:17px;margin:0 0 4px}
-  .admin-section p{color:var(--muted);font-size:14px;margin:0 0 6px}
-  .admin-section textarea{min-height:90px}
-  .admin-section form{background:transparent;border:0;border-radius:0;padding:0}
-  .danger-btn{margin-top:16px;padding:11px 18px;font-size:15px;font-weight:700;
-        color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .danger-btn:hover{background:#a81f24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-  .danger-btn:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
-  .danger-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-  .danger-btn:disabled{opacity:.55;cursor:wait}
-  .cancel-btn{margin-top:16px;margin-left:10px;padding:11px 18px;font-size:15px;font-weight:700;
-        color:var(--text);background:#2e2a26;border:1px solid var(--line);border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .cancel-btn:hover{background:#3a352f;box-shadow:inset 0 0 0 1px var(--line)}
-  .cancel-btn:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
-  .cancel-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-  .confirm-box{display:none;margin-top:16px;padding:16px;border:1px solid var(--crimson);
-        border-radius:10px;background:#141210}
-  .confirm-box.show{display:block}
-  .confirm-box p{margin:0 0 6px;color:var(--text)}
-  .confirm-box .warn{color:#ff9a9e;font-weight:700}
-  .mini-status{margin-top:12px;font-size:14px;display:none}
-  .mini-status.show{display:block}
-  .mini-status.ok{color:var(--gold)}
-  .mini-status.err{color:#ff9a9e}
-  /* Delete-a-category list: one row per category, delete icon beside the name */
-  .cat-list{margin-top:6px}
-  .cat-row{display:flex;align-items:center;gap:10px;padding:9px 2px;
-       border-top:1px solid var(--line)}
-  .cat-row:first-child{border-top:0}
-  .cat-name{flex:1;font-size:15px}
-  .cat-empty{color:var(--muted);font-size:14px;margin:0}
-  .icon-btn{flex:0 0 auto;width:34px;height:34px;padding:0;display:flex;
-       align-items:center;justify-content:center;color:var(--muted);
-       background:transparent;border:1px solid var(--line);border-radius:8px;
-       cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .icon-btn:hover{color:#ff9a9e;background:#241f1b;box-shadow:inset 0 0 0 1px var(--line)}
-  .icon-btn:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
-  .icon-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-  .icon-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;
-       stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -158,7 +87,9 @@
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
   <h1>Post a story</h1>
-  <p class="lede">Publishing takes about 15–20 minutes.</p>
+  <p class="lede">Two ways to post. Pick one, and the story goes live on
+  SagaWorld — same look and quality as every other post. Publishing takes
+  about 15–20 minutes.</p>
 
   <div class="live" id="live-status">
     <h2><span class="dot"></span>Live publishing status</h2>
@@ -173,10 +104,10 @@
   <div class="tab-panel active" id="panel-social">
     <form id="form-social">
       <label for="social-url">Social media link <span class="hint">(any video link —
-        YouTube, TikTok, Instagram, Facebook, Reels, X,
-        or any other platform)</span></label>
+        YouTube, TikTok, Instagram, Facebook, Reels, X, Snapchat, Pinterest,
+        or any other platform — YouTube is social media too)</span></label>
       <input type="url" id="social-url" name="url" required
-             placeholder="https://www.youtube.com/watch?v=AbC123XyZ09 or https://www.tiktok.com/@storyteller/video/7123456789012345678"
+             placeholder="https://www.youtube.com/watch?v=... or https://www.tiktok.com/@.../video/..."
              autocomplete="off">
 
       <label for="category-social">Category</label>
@@ -218,9 +149,10 @@
       <label for="category-custom">Category</label>
       <select id="category-custom" class="cat-select" name="category" required></select>
 
-      <label for="story-text">Your story</label>
+      <label for="story-text">Your story <span class="hint">(type or paste the full
+        story — one paragraph per blank line, at least 300 words, no maximum)</span></label>
       <textarea id="story-text" name="story_text" required
-        placeholder="My name is Sarah, and this is the story of how my own brother tried to take everything from me. It all started on a Tuesday morning when my phone rang..."></textarea>
+        placeholder="My name is...&#10;&#10;It all started when..."></textarea>
       <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
 
       <label for="thumb-file-custom">Thumbnail image <span class="hint">(optional — JPEG or PNG,
@@ -232,75 +164,19 @@
     </form>
   </div>
 
-  <div class="admin-section" id="section-new-category">
-    <h2>New category</h2>
-    <p>It appears on the homepage once it is live.</p>
-    <form id="form-category">
-      <label for="cat-name">Category name</label>
-      <input type="text" id="cat-name" name="name" required autocomplete="off"
-             placeholder="e.g. Revenge Stories">
-
-      <label for="cat-desc">Description <span class="hint">(optional)</span></label>
-      <textarea id="cat-desc" name="description" rows="3"
-        placeholder="Stories of revenge, betrayal, and justice served."></textarea>
-
-      <label for="cat-image">Category image <span class="hint">(optional — JPEG or PNG,
-        up to 2 MB)</span></label>
-      <input type="file" id="cat-image" name="image" accept="image/jpeg,image/png">
-      <div class="wordcount" id="cat-image-name"></div>
-
-      <button type="submit" class="submit-btn">Create category</button>
-    </form>
-    <div class="mini-status" id="cat-status" role="status" aria-live="polite"></div>
-  </div>
-
-  <div class="admin-section" id="section-delete-post">
-    <h2>Delete a post</h2>
-    <p>Permanently remove a story from the site. This cannot be undone.</p>
-    <label for="delete-story-category">Category</label>
-    <select id="delete-story-category">
-      <option value="">Loading categories…</option>
-    </select>
-    <label for="delete-story-select">Story</label>
-    <select id="delete-story-select" disabled>
-      <option value="">Pick a category first</option>
-    </select>
-    <button type="button" class="danger-btn" id="delete-story-btn">Delete post</button>
-    <div class="confirm-box" id="confirm-delete-story">
-      <p><b id="confirm-delete-story-title"></b></p>
-      <p class="warn">This will permanently delete this post from the site. This cannot be undone.</p>
-      <button type="button" class="danger-btn" id="confirm-delete-story-yes">Yes, delete permanently</button>
-      <button type="button" class="cancel-btn" id="confirm-delete-story-cancel">Cancel</button>
-    </div>
-    <div class="mini-status" id="delete-story-status" role="status" aria-live="polite"></div>
-  </div>
-
-  <div class="admin-section" id="section-delete-category">
-    <h2>Delete a category</h2>
-    <p>Permanently remove a category and every story in it. This cannot be undone.</p>
-    <div class="cat-list" id="delete-category-list">
-      <p class="cat-empty">Loading categories…</p>
-    </div>
-    <div class="confirm-box" id="confirm-delete-category">
-      <p><b id="confirm-delete-category-name"></b></p>
-      <p class="warn">Deleting this category will permanently delete the category and ALL posts in it. This cannot be undone.</p>
-      <button type="button" class="danger-btn" id="confirm-delete-category-yes">Yes, delete permanently</button>
-      <button type="button" class="cancel-btn" id="confirm-delete-category-cancel">Cancel</button>
-    </div>
-    <div class="mini-status" id="delete-category-status" role="status" aria-live="polite"></div>
-  </div>
-
   <div class="status" id="status" role="status" aria-live="polite"></div>
 
   <div class="howto">
     <h2>How it works</h2>
     <ol>
-      <li><b>Social media link:</b> paste any video link. The
+      <li><b>Social media link:</b> paste any video link — YouTube, TikTok,
+          Instagram, Facebook, Reels, X or any other platform. The
           video&rsquo;s audio is downloaded and transcribed; the story goes
           live with its audio, read-along text, thumbnail and FAQs.</li>
       <li><b>Custom story:</b> the story you type goes live as text only
           (no audio, no read-along) — with a thumbnail you upload, or the
-          category&rsquo;s picture when you don&rsquo;t.</li>
+          category&rsquo;s picture when you don&rsquo;t. No maximum word count:
+          write as many words as you like (at least 300).</li>
       <li>The story goes live automatically. This page watches for it and
           shows you the link as soon as it appears.</li>
     </ol>
@@ -322,13 +198,8 @@
 const PUBLISH_SECRET = "TljjxdBLRbVPF_icB1dgiO9GbsqGyaoZFQu9tx51Ahk";
 const PUBLISH_URL = "https://sagaworld-push.blovedapp100.workers.dev/publish";
 const STATUS_URL = "https://sagaworld-push.blovedapp100.workers.dev/status";
-const CATEGORY_URL = "https://sagaworld-push.blovedapp100.workers.dev/category";
-const DELETE_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete";
-const DELETE_CATEGORY_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete-category";
-const CATEGORIES_URL = "https://sagaworld-push.blovedapp100.workers.dev/categories";
 const STATUS_EVERY_MS = 20000; // 20s — live status poll
 const SITE_URL = "https://sagaworld.pages.dev";
-const STORIES_URL = "stories.json"; // same-origin list of {slug, title, category}
 const POLL_EVERY_MS = 60000;   // 60s
 const POLL_MAX_TRIES = 30;     // 30 minutes, then stop polling
 const MIN_CUSTOM_WORDS = 300;
@@ -391,10 +262,6 @@ function fmtTime(iso) {
       hour: "2-digit", minute: "2-digit" });
   } catch (e) { return ""; }
 }
-function slugify(s) {
-  return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 function renderLive() {
   if (!liveData) {
     liveBox.innerHTML = '<p class="live-empty">Loading live status…</p>';
@@ -427,25 +294,13 @@ function renderLive() {
   }
   const recent = liveData.recent || [];
   if (recent.length) {
-    html += '<div class="live-recent"><b>Recent</b><div class="live-recent-scroll"><ul>';
+    html += '<div class="live-recent"><b>Recent</b><ul>';
     recent.forEach(function (r) {
       if (r.state === "published") {
         const link = r.url || (SITE_URL + "/stories/" + r.slug + ".html");
         html += "<li>Published &mdash; " +
           '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.title || r.slug) + "</a>" +
-          (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "");
-        html += "</li>";
-      } else if (r.state === "created") {
-        const catSlug = r.slug || slugify(r.name || r.category || "");
-        const link = r.url || (SITE_URL + "/categories/" + catSlug + ".html");
-        html += "<li>Created &mdash; " +
-          '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.name || r.category || catSlug) + "</a>" +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") + "</li>";
-      } else if (r.state === "deleted") {
-        html += "<li>Deleted &mdash; " + escapeHtml(r.title || r.slug || r.name || "") +
-          (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") +
-          (r.detail ? '<br><span class="live-detail">' + escapeHtml(r.detail) + "</span>" : "") +
-          "</li>";
       } else {
         html += "<li>Failed &mdash; " + escapeHtml(r.title || r.slug) +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") +
@@ -453,7 +308,7 @@ function renderLive() {
           "</li>";
       }
     });
-    html += "</ul></div></div>";
+    html += "</ul></div>";
   }
   liveBox.innerHTML = html;
 }
@@ -594,8 +449,7 @@ storyText.addEventListener("input", function () {
 
 // Show the chosen thumbnail file name under each file input.
 [["thumb-file-social", "thumb-name-social"],
- ["thumb-file-custom", "thumb-name-custom"],
- ["cat-image", "cat-image-name"]].forEach(function (pair) {
+ ["thumb-file-custom", "thumb-name-custom"]].forEach(function (pair) {
   const input = document.getElementById(pair[0]);
   const label = document.getElementById(pair[1]);
   input.addEventListener("change", function () {
@@ -659,288 +513,6 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
     btn.disabled = false;
     btn.textContent = "Publish story";
     showStatus(msg, "err");
-  });
-});
-
-function showMiniStatus(el, html, kind) {
-  el.innerHTML = html;
-  el.className = "mini-status show" + (kind ? " " + kind : "");
-}
-
-// ---- New category ----
-document.getElementById("form-category").addEventListener("submit", function (ev) {
-  ev.preventDefault();
-  const form = this;
-  const statusEl = document.getElementById("cat-status");
-  const name = document.getElementById("cat-name").value.trim();
-  const description = document.getElementById("cat-desc").value.trim();
-  if (!name) {
-    showMiniStatus(statusEl, "Give the category a name.", "err");
-    return;
-  }
-  const btn = form.querySelector(".submit-btn");
-  btn.disabled = true;
-  const oldLabel = btn.textContent;
-  btn.textContent = "Creating…";
-  showMiniStatus(statusEl, "Creating the category…", "");
-  readThumbFile(document.getElementById("cat-image").files[0]).then(function (imageDataUrl) {
-    const body = {
-      name: name,
-      description: description,
-      secret: PUBLISH_SECRET
-    };
-    if (imageDataUrl) body.image_base64 = imageDataUrl;
-    fetch(CATEGORY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body)
-    }).then(function (resp) { return resp.json(); }).then(function (data) {
-      btn.disabled = false;
-      btn.textContent = oldLabel;
-      if (data && data.ok) {
-        showMiniStatus(statusEl,
-          "Category created — it will appear on the homepage shortly", "ok");
-        form.reset();
-        document.getElementById("cat-image-name").textContent = "";
-        loadCategoryList();
-        fetchLive();
-      } else {
-        showMiniStatus(statusEl, "Could not create the category: " +
-          escapeHtml((data && data.error) || "the publisher returned an error."), "err");
-      }
-    }).catch(function () {
-      btn.disabled = false;
-      btn.textContent = oldLabel;
-      showMiniStatus(statusEl, "Could not reach the publisher. Check your " +
-        "connection and try again.", "err");
-    });
-  }).catch(function (msg) {
-    btn.disabled = false;
-    btn.textContent = oldLabel;
-    showMiniStatus(statusEl, msg, "err");
-  });
-});
-
-// ---- Delete a post: stories index (site/admin/stories.json) ----
-// Two-step picking: pick a category first, then that category's post titles.
-// Each title option's value is the story slug.
-let storyIndex = []; // [{slug, title, category}]
-const deleteCatSel = document.getElementById("delete-story-category");
-const deleteStorySel = document.getElementById("delete-story-select");
-
-function fillOption(sel, value, text) {
-  const o = document.createElement("option");
-  o.value = value;
-  o.textContent = text;
-  sel.appendChild(o);
-}
-function loadStoryIndex() {
-  fetch(STORIES_URL, { cache: "no-store" })
-    .then(function (resp) { return resp.json(); })
-    .then(function (data) {
-      storyIndex = Array.isArray(data) ? data : [];
-      // Only categories that have posts.
-      const cats = [];
-      storyIndex.forEach(function (s) {
-        if (s.category && cats.indexOf(s.category) === -1) cats.push(s.category);
-      });
-      cats.sort();
-      deleteCatSel.innerHTML = "";
-      deleteStorySel.innerHTML = "";
-      if (!cats.length) {
-        fillOption(deleteCatSel, "", "No stories found");
-        fillOption(deleteStorySel, "", "No stories found");
-        deleteStorySel.disabled = true;
-        return;
-      }
-      fillOption(deleteCatSel, "", "Choose a category…");
-      cats.forEach(function (c) { fillOption(deleteCatSel, c, c); });
-      fillOption(deleteStorySel, "", "Pick a category first");
-      deleteStorySel.disabled = true;
-    })
-    .catch(function () {
-      deleteCatSel.innerHTML = "";
-      deleteStorySel.innerHTML = "";
-      fillOption(deleteCatSel, "", "Could not load stories — try reloading the page");
-      fillOption(deleteStorySel, "", "Could not load stories — try reloading the page");
-      deleteStorySel.disabled = true;
-    });
-}
-deleteCatSel.addEventListener("change", function () {
-  const cat = deleteCatSel.value;
-  deleteStorySel.innerHTML = "";
-  if (!cat) {
-    fillOption(deleteStorySel, "", "Pick a category first");
-    deleteStorySel.disabled = true;
-    return;
-  }
-  const posts = storyIndex.filter(function (s) { return s.category === cat; });
-  posts.sort(function (a, b) {
-    return String(a.title || "").localeCompare(String(b.title || ""));
-  });
-  if (!posts.length) {
-    fillOption(deleteStorySel, "", "No stories in this category");
-    deleteStorySel.disabled = true;
-    return;
-  }
-  posts.forEach(function (s) {
-    fillOption(deleteStorySel, s.slug, s.title || s.slug);
-  });
-  deleteStorySel.disabled = false;
-});
-loadStoryIndex();
-
-// ---- Delete a category: list of categories from the Worker ----
-// Each row has its own delete icon button beside the category name —
-// no dropdown, no separate delete button.
-// Step 1 (the icon) only opens the confirm box — it never posts.
-// Step 2 ("Yes, delete permanently") is the ONLY place that POSTs /delete-category.
-let pendingDeleteCategory = null;
-const TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-  '<path d="M3 6h18"/>' +
-  '<path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>' +
-  '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>' +
-  '<path d="M10 11v6"/>' +
-  '<path d="M14 11v6"/></svg>';
-
-function loadCategoryList() {
-  const listEl = document.getElementById("delete-category-list");
-  fetch(CATEGORIES_URL + "?secret=" + encodeURIComponent(PUBLISH_SECRET),
-    { cache: "no-store" })
-    .then(function (resp) { return resp.json(); })
-    .then(function (data) {
-      const list = (data && data.categories) ||
-        (Array.isArray(data) ? data : []);
-      listEl.innerHTML = "";
-      if (!list.length) {
-        const p = document.createElement("p");
-        p.className = "cat-empty";
-        p.textContent = "No categories found";
-        listEl.appendChild(p);
-        return;
-      }
-      list.forEach(function (c) {
-        const slug = c.slug || c.name;
-        const name = c.name || c.slug;
-        const row = document.createElement("div");
-        row.className = "cat-row";
-        const label = document.createElement("span");
-        label.className = "cat-name";
-        label.textContent = name;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "icon-btn";
-        btn.setAttribute("aria-label", "Delete category " + name);
-        btn.setAttribute("title", "Delete " + name);
-        btn.innerHTML = TRASH_SVG;
-        btn.addEventListener("click", function () {
-          pendingDeleteCategory = slug;
-          document.getElementById("confirm-delete-category-name").textContent = name;
-          document.getElementById("confirm-delete-category").classList.add("show");
-        });
-        row.appendChild(label);
-        row.appendChild(btn);
-        listEl.appendChild(row);
-      });
-    })
-    .catch(function () {
-      listEl.innerHTML = "";
-      const p = document.createElement("p");
-      p.className = "cat-empty";
-      p.textContent = "Could not load categories — try reloading the page";
-      listEl.appendChild(p);
-    });
-}
-loadCategoryList();
-
-// ---- Delete a post: TWO-STEP confirm.
-// Step 1 (Delete button) only opens the confirm box — it never posts.
-// Step 2 ("Yes, delete permanently") is the ONLY place that POSTs /delete.
-let pendingDeleteSlug = null;
-let pendingDeleteTitle = "";
-document.getElementById("delete-story-btn").addEventListener("click", function () {
-  const sel = document.getElementById("delete-story-select");
-  const slug = sel.value;
-  if (!slug) return;
-  pendingDeleteSlug = slug;
-  pendingDeleteTitle = sel.options[sel.selectedIndex].textContent;
-  document.getElementById("confirm-delete-story-title").textContent = pendingDeleteTitle;
-  document.getElementById("confirm-delete-story").classList.add("show");
-});
-document.getElementById("confirm-delete-story-cancel").addEventListener("click", function () {
-  pendingDeleteSlug = null;
-  pendingDeleteTitle = "";
-  document.getElementById("confirm-delete-story").classList.remove("show");
-});
-document.getElementById("confirm-delete-story-yes").addEventListener("click", function () {
-  if (!pendingDeleteSlug) return;
-  const slug = pendingDeleteSlug;
-  const title = pendingDeleteTitle;
-  pendingDeleteSlug = null;
-  pendingDeleteTitle = "";
-  document.getElementById("confirm-delete-story").classList.remove("show");
-  const btn = this;
-  const statusEl = document.getElementById("delete-story-status");
-  btn.disabled = true;
-  showMiniStatus(statusEl, "Deleting…", "");
-  fetch(DELETE_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ slug: slug, secret: PUBLISH_SECRET })
-  }).then(function (resp) { return resp.json(); }).then(function (data) {
-    btn.disabled = false;
-    if (data && data.ok) {
-      showMiniStatus(statusEl, "Deleted — " + escapeHtml(title) +
-        " is gone from the site.", "ok");
-      loadStoryIndex();
-      fetchLive();
-    } else {
-      showMiniStatus(statusEl, "Could not delete the story: " +
-        escapeHtml((data && data.error) || "the publisher returned an error."), "err");
-    }
-  }).catch(function () {
-    btn.disabled = false;
-    showMiniStatus(statusEl, "Could not reach the publisher. Check your " +
-      "connection and try again.", "err");
-  });
-});
-
-
-// ---- Delete a category: TWO-STEP confirm.
-// Step 1 (the row's delete icon) only opens the confirm box — it never posts.
-// Step 2 ("Yes, delete permanently") is the ONLY place that POSTs /delete-category.
-document.getElementById("confirm-delete-category-cancel").addEventListener("click", function () {
-  pendingDeleteCategory = null;
-  document.getElementById("confirm-delete-category").classList.remove("show");
-});
-document.getElementById("confirm-delete-category-yes").addEventListener("click", function () {
-  if (!pendingDeleteCategory) return;
-  const category = pendingDeleteCategory;
-  pendingDeleteCategory = null;
-  document.getElementById("confirm-delete-category").classList.remove("show");
-  const btn = this;
-  const statusEl = document.getElementById("delete-category-status");
-  btn.disabled = true;
-  showMiniStatus(statusEl, "Deleting…", "");
-  fetch(DELETE_CATEGORY_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ category: category, secret: PUBLISH_SECRET })
-  }).then(function (resp) { return resp.json(); }).then(function (data) {
-    btn.disabled = false;
-    if (data && data.ok) {
-      showMiniStatus(statusEl, "Deleted — the category and all its stories " +
-        "are gone from the site.", "ok");
-      loadCategoryList();
-      fetchLive();
-    } else {
-      showMiniStatus(statusEl, "Could not delete the category: " +
-        escapeHtml((data && data.error) || "the publisher returned an error."), "err");
-    }
-  }).catch(function () {
-    btn.disabled = false;
-    showMiniStatus(statusEl, "Could not reach the publisher. Check your " +
-      "connection and try again.", "err");
   });
 });
 
