@@ -14,7 +14,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
-       line-height:1.55}
+       line-height:1.55;border-top:2px solid var(--gold)}
   .wrap{max-width:640px;margin:0 auto;padding:30px 20px 64px}
   .brand{font-family:Georgia,"Times New Roman",serif;font-size:32px;font-weight:800;
          color:var(--gold);letter-spacing:.02em;line-height:1.1}
@@ -38,7 +38,7 @@
   .tab:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
   .tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .tab.active{color:var(--gold-bright);background:var(--surface-2);
-       }
+       box-shadow:inset 0 2px 0 var(--gold)}
   .tab-panel{display:none}
   .tab-panel.active{display:block}
   form{background:var(--surface);border:1px solid var(--line);border-radius:0 0 12px 12px;
@@ -80,17 +80,17 @@
   .status{margin-top:18px;padding:14px 16px;border-radius:8px;display:none;
           border:1px solid var(--line);background:#141210}
   .status.show{display:block}
-  .status.ok{border-color:var(--line);background:rgba(201,162,39,.07)}
+  .status.ok{border-color:var(--gold);background:rgba(201,162,39,.07)}
   .status.err{border-color:var(--crimson);background:rgba(193,39,45,.09)}
   .status a{color:var(--gold);font-weight:700}
   /* Premium live-status card — gold top edge + charcoal gradient, like
      the Recent box below it; row dividers in the same gold tint. */
   .live{margin:0 0 22px;padding:18px;background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
-        border:1px solid var(--line);border-radius:12px}
+        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px}
   .live h2{font-size:15px;margin:0 0 10px;color:var(--gold-bright);letter-spacing:.04em}
   .live h2 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
         background:var(--gold);margin-right:7px}
-  .live-row{padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .live-row{padding:9px 0;border-top:1px solid var(--line-soft);font-size:14px}
   .live-row:first-of-type{border-top:0}
   .live-row.building b{color:var(--gold)}
   .live-cat{color:var(--muted)}
@@ -111,7 +111,7 @@
   .live-recent-scroll::-webkit-scrollbar{width:0;height:0;display:none}
   .live-recent .live-recent-scroll ul{margin:0;padding:4px 8px;list-style:none;font-size:14px}
   .live-recent .live-recent-scroll li{margin:0;padding:7px 6px;
-        border-top:1px solid var(--line)}
+        border-top:1px solid rgba(201,162,39,.12)}
   .live-recent .live-recent-scroll li:first-child{border-top:0}
   .live-recent .live-recent-scroll li:hover{background:rgba(201,162,39,.06);border-radius:6px}
   .live-recent .live-recent-scroll a{color:#f5e6b8;font-weight:700}
@@ -122,7 +122,7 @@
   .live-time{color:var(--muted);font-size:13px}
   .live-detail{color:var(--muted);font-size:13px}
   .write-hint{margin:0 0 16px;padding:15px 16px 15px 18px;background:#141210;
-        border:1px solid var(--line);
+        border:1px solid var(--line);border-left:2px solid var(--gold);
         border-radius:10px;font-size:14px;color:var(--muted)}
   .write-hint h3{margin:0 0 8px;font-size:15px;color:var(--gold-bright);letter-spacing:.02em}
   .write-hint ul{margin:0;padding-left:20px}
@@ -130,6 +130,7 @@
   .howto{margin-top:28px;border-top:1px solid var(--line);padding-top:20px;
          color:var(--muted);font-size:14px}
   .howto h2{color:var(--gold-bright);font-size:16px;margin:0 0 8px;letter-spacing:.02em}
+  .howto h2::after{content:"";display:block;width:28px;height:2px;background:var(--gold);margin-top:7px}
   .howto ol{margin:0;padding-left:20px}
   .howto li{margin:5px 0}
   .howto li b{color:var(--text)}
