@@ -122,6 +122,22 @@
     .stat-num{font-size:18px}
     .stat-label{font-size:10px;letter-spacing:.03em}
   }
+
+  /* Desktop layout (PC): same file, wider container, sections side by
+     side. Mobile (below 900px) is unchanged — single column. The
+     .publish-grid / .admin-grid wrappers are plain blocks on mobile, so
+     they change nothing there. */
+  @media (min-width:900px){
+    .wrap{max-width:1100px;padding:36px 32px 64px}
+    .stats{gap:12px}
+    .stat-box{padding:16px 8px 14px}
+    .stat-num{font-size:28px}
+    .stat-label{font-size:12px}
+    .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+    .publish-grid h1,.publish-grid .lede,.publish-grid .tabs,.publish-grid .tab-panel{grid-column:1;min-width:0}
+    .publish-grid .live{grid-column:2;grid-row:1 / -1}
+    .admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+  }
   .live-empty{color:var(--muted);margin:0;font-size:14px}
   .live-recent{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
   .live-recent>b{color:var(--gold-bright);letter-spacing:.04em;font-size:14px}
@@ -220,13 +236,14 @@
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
   <div class="stats" id="site-stats" aria-label="Site statistics">
+    <div class="stat-box"><div class="stat-num" id="stat-live">0</div><div class="stat-label">Live</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-daily">0</div><div class="stat-label">Daily</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-monthly">0</div><div class="stat-label">Monthly</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-lifetime">0</div><div class="stat-label">Lifetime</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-follow">0</div><div class="stat-label">Follow</div></div>
-    <div class="stat-box"><div class="stat-num" id="stat-live">0</div><div class="stat-label">Live</div></div>
   </div>
 
+  <div class="publish-grid">
   <h1>Post a story</h1>
   <p class="lede">Publishing takes about 15–20 minutes.</p>
 
@@ -308,7 +325,9 @@
       <button type="submit" class="submit-btn">Publish story</button>
     </form>
   </div>
+  </div><!-- /publish-grid -->
 
+  <div class="admin-grid">
   <div class="admin-section" id="section-new-category">
     <h2>New category</h2>
     <p>It appears on the homepage once it is live.</p>
@@ -366,6 +385,7 @@
     </div>
     <div class="mini-status" id="delete-category-status" role="status" aria-live="polite"></div>
   </div>
+  </div><!-- /admin-grid -->
 
   <div class="status" id="status" role="status" aria-live="polite"></div>
 
