@@ -475,7 +475,7 @@
   /* Live client-side search — search page AND homepage bar.
      Searches title, category/type, protagonist, setting, excerpt and tags.
      Every word typed must match somewhere in the story's fields. */
-  function bindLiveSearch(pageId, inputId, outId, noteId, hint) {
+  function bindLiveSearch(pageId, inputId, outId, noteId) {
     var page = document.getElementById(pageId);
     if (!page || !window.SAGA_SEARCH_INDEX) return;
     var sIdx = window.SAGA_SEARCH_INDEX;
@@ -489,7 +489,7 @@
       q = (q || "").trim().toLowerCase();
       if (!q) {
         sOut.innerHTML = "";
-        if (sNote) sNote.textContent = hint + " — " + sIdx.length + " stories to search.";
+        if (sNote) sNote.textContent = sIdx.length + " stories to search.";
         return;
       }
       var hits = sIdx.filter(function (st) {
@@ -508,8 +508,8 @@
     if (sInput) sInput.addEventListener("input", function () { sRender(sInput.value); });
     sRender("");
   }
-  bindLiveSearch("search-page", "search-page-input", "search-results", "search-count", "Type a name, a place, or a word from a story");
-  bindLiveSearch("home-search", "home-search-input", "home-search-results", "home-search-count", "Search by title, type, person or place");
+  bindLiveSearch("search-page", "search-page-input", "search-results", "search-count");
+  bindLiveSearch("home-search", "home-search-input", "home-search-results", "home-search-count");
 })();
 
 /* ---------- SagaWorld Follow (Web Push) ---------- */

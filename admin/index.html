@@ -83,6 +83,11 @@
   .live-recent-scroll::-webkit-scrollbar{width:6px}
   .live-recent-scroll::-webkit-scrollbar-thumb{background:#3a332e;border-radius:3px}
   .live-recent-scroll::-webkit-scrollbar-track{background:transparent}
+  /* Delete icon beside each published post in Recent — same .icon-btn,
+     sized down for the compact 14px list rows. */
+  .live-recent .icon-btn{display:inline-flex;vertical-align:middle;
+       width:24px;height:24px;margin-left:6px}
+  .live-recent .icon-btn svg{width:14px;height:14px}
   .live-time{color:var(--muted);font-size:13px}
   .live-detail{color:var(--muted);font-size:13px}
   .write-hint{margin:0 0 16px;padding:14px 16px;background:#141210;
@@ -147,9 +152,7 @@
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
   <h1>Post a story</h1>
-  <p class="lede">Two ways to post. Pick one, and the story goes live on
-  SagaWorld — same look and quality as every other post. Publishing takes
-  about 15–20 minutes.</p>
+  <p class="lede">Publishing takes about 15–20 minutes.</p>
 
   <div class="live" id="live-status">
     <h2><span class="dot"></span>Live publishing status</h2>
@@ -164,7 +167,7 @@
   <div class="tab-panel active" id="panel-social">
     <form id="form-social">
       <label for="social-url">Social media link <span class="hint">(any video link —
-        YouTube, TikTok, Instagram, Facebook, Reels, X, Snapchat, Pinterest,
+        YouTube, TikTok, Instagram, Facebook, Reels, X,
         or any other platform — YouTube is social media too)</span></label>
       <input type="url" id="social-url" name="url" required
              placeholder="https://www.youtube.com/watch?v=... or https://www.tiktok.com/@.../video/..."
@@ -209,8 +212,7 @@
       <label for="category-custom">Category</label>
       <select id="category-custom" class="cat-select" name="category" required></select>
 
-      <label for="story-text">Your story <span class="hint">(type or paste the full
-        story — one paragraph per blank line, at least 300 words, no maximum)</span></label>
+      <label for="story-text">Your story</label>
       <textarea id="story-text" name="story_text" required
         placeholder="My name is...&#10;&#10;It all started when..."></textarea>
       <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
@@ -226,7 +228,7 @@
 
   <div class="admin-section" id="section-new-category">
     <h2>New category</h2>
-    <p>Create a category. It appears on the homepage once it is live.</p>
+    <p>It appears on the homepage once it is live.</p>
     <form id="form-category">
       <label for="cat-name">Category name</label>
       <input type="text" id="cat-name" name="name" required autocomplete="off"
@@ -257,7 +259,7 @@
     <select id="delete-story-select" disabled>
       <option value="">Pick a category first</option>
     </select>
-    <button type="button" class="danger-btn" id="delete-story-btn">Delete</button>
+    <button type="button" class="danger-btn" id="delete-story-btn">Delete post</button>
     <div class="confirm-box" id="confirm-delete-story">
       <p><b id="confirm-delete-story-title"></b></p>
       <p class="warn">This will permanently delete this post from the site. This cannot be undone.</p>
@@ -287,14 +289,12 @@
   <div class="howto">
     <h2>How it works</h2>
     <ol>
-      <li><b>Social media link:</b> paste any video link — YouTube, TikTok,
-          Instagram, Facebook, Reels, X or any other platform. The
+      <li><b>Social media link:</b> paste any video link. The
           video&rsquo;s audio is downloaded and transcribed; the story goes
           live with its audio, read-along text, thumbnail and FAQs.</li>
       <li><b>Custom story:</b> the story you type goes live as text only
           (no audio, no read-along) — with a thumbnail you upload, or the
-          category&rsquo;s picture when you don&rsquo;t. No maximum word count:
-          write as many words as you like (at least 300).</li>
+          category&rsquo;s picture when you don&rsquo;t.</li>
       <li>The story goes live automatically. This page watches for it and
           shows you the link as soon as it appears.</li>
     </ol>
@@ -427,7 +427,18 @@ function renderLive() {
         const link = r.url || (SITE_URL + "/stories/" + r.slug + ".html");
         html += "<li>Published &mdash; " +
           '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.title || r.slug) + "</a>" +
-          (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") + "</li>";
+          (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "");
+        // Delete icon beside this post — same two-step confirm as the
+        // Delete-a-post section (TRASH_SVG is defined below; renderLive
+        // only runs from async fetch callbacks, after the whole script
+        // has executed, so it is initialized by then).
+        if (r.slug) {
+          html += ' <button type="button" class="icon-btn recent-del" data-slug="' +
+            escapeHtml(r.slug) + '" data-title="' + escapeHtml(r.title || r.slug) + '"' +
+            ' aria-label="Delete ' + escapeHtml(r.title || r.slug) + '"' +
+            ' title="Delete ' + escapeHtml(r.title || r.slug) + '">' + TRASH_SVG + "</button>";
+        }
+        html += "</li>";
       } else if (r.state === "created") {
         const catSlug = r.slug || slugify(r.name || r.category || "");
         const link = r.url || (SITE_URL + "/categories/" + catSlug + ".html");
@@ -896,6 +907,23 @@ document.getElementById("confirm-delete-story-yes").addEventListener("click", fu
     showMiniStatus(statusEl, "Could not reach the publisher. Check your " +
       "connection and try again.", "err");
   });
+});
+
+// ---- Recent list: a delete icon beside every published post.
+// Step 1 (the icon) only opens the same two-step confirm box as the
+// Delete-a-post section — it never posts. The confirm-yes handler above
+// is the ONLY place that POSTs /delete, and it already refreshes the
+// Recent list (fetchLive) and the delete-post dropdowns (loadStoryIndex).
+liveBox.addEventListener("click", function (ev) {
+  const btn = ev.target && ev.target.closest ? ev.target.closest(".recent-del") : null;
+  if (!btn) return;
+  const slug = btn.getAttribute("data-slug");
+  if (!slug) return;
+  pendingDeleteSlug = slug;
+  pendingDeleteTitle = btn.getAttribute("data-title") || slug;
+  document.getElementById("confirm-delete-story-title").textContent = pendingDeleteTitle;
+  document.getElementById("confirm-delete-story").classList.add("show");
+  document.getElementById("confirm-delete-story").scrollIntoView({ block: "nearest" });
 });
 
 // ---- Delete a category: TWO-STEP confirm.
