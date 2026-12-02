@@ -84,8 +84,13 @@ button,a{-webkit-tap-highlight-color:transparent}
 .read-tools .tool-btn:hover{border-color:var(--gold);color:var(--gold)}
 body.fs-sm .story-body p{font-size:16.5px}
 body.fs-lg .story-body p{font-size:20.5px}
-body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumbs,body.focus-mode .tags-row,body.focus-mode .share-row,body.focus-mode .next-block,body.focus-mode .faq-block{display:none}
+body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumbs,body.focus-mode .tags-row,body.focus-mode .share-row,body.focus-mode .next-block,body.focus-mode .faq-block,body.focus-mode .credit-box{display:none}
 .faq-block{max-width:680px;margin:0 auto;padding:34px 20px 10px}
+.credit-box{max-width:680px;margin:26px auto 0;padding:16px 18px;border:1px solid var(--gold);border-radius:12px;background:var(--card)}
+.credit-box h2{font-size:15px;margin:0 0 6px;color:var(--gold)}
+.credit-box p{margin:0 0 6px;color:var(--faint);line-height:1.7;font-size:14.5px}
+.credit-box p:last-child{margin-bottom:0}
+.credit-box a{color:var(--gold)}
 .faq-block details{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--card)}
 .faq-block summary{cursor:pointer;font-weight:700;padding:14px 16px;font-size:16px}
 .faq-block summary::marker{color:var(--gold)}
