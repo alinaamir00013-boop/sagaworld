@@ -94,11 +94,6 @@
   .live-recent-scroll::after{content:"";position:sticky;bottom:0;z-index:1;display:block;
         height:20px;margin-top:-20px;pointer-events:none;
         background:linear-gradient(180deg,rgba(20,18,16,0) 0%,rgba(20,18,16,.75) 100%)}
-  /* Delete icon beside each published post in Recent — same .icon-btn,
-     sized down for the compact 14px list rows. */
-  .live-recent .icon-btn{display:inline-flex;vertical-align:middle;-webkit-tap-highlight-color:transparent;
-       width:24px;height:24px;margin-left:6px}
-  .live-recent .icon-btn svg{width:14px;height:14px}
   .live-time{color:var(--muted);font-size:13px}
   .live-detail{color:var(--muted);font-size:13px}
   .write-hint{margin:0 0 16px;padding:14px 16px;background:#141210;
@@ -439,16 +434,6 @@ function renderLive() {
         html += "<li>Published &mdash; " +
           '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.title || r.slug) + "</a>" +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "");
-        // Delete icon beside this post — same two-step confirm as the
-        // Delete-a-post section (TRASH_SVG is defined below; renderLive
-        // only runs from async fetch callbacks, after the whole script
-        // has executed, so it is initialized by then).
-        if (r.slug) {
-          html += ' <button type="button" class="icon-btn recent-del" data-slug="' +
-            escapeHtml(r.slug) + '" data-title="' + escapeHtml(r.title || r.slug) + '"' +
-            ' aria-label="Delete ' + escapeHtml(r.title || r.slug) + '"' +
-            ' title="Delete ' + escapeHtml(r.title || r.slug) + '">' + TRASH_SVG + "</button>";
-        }
         html += "</li>";
       } else if (r.state === "created") {
         const catSlug = r.slug || slugify(r.name || r.category || "");
@@ -920,22 +905,6 @@ document.getElementById("confirm-delete-story-yes").addEventListener("click", fu
   });
 });
 
-// ---- Recent list: a delete icon beside every published post.
-// Step 1 (the icon) only opens the same two-step confirm box as the
-// Delete-a-post section — it never posts. The confirm-yes handler above
-// is the ONLY place that POSTs /delete, and it already refreshes the
-// Recent list (fetchLive) and the delete-post dropdowns (loadStoryIndex).
-liveBox.addEventListener("click", function (ev) {
-  const btn = ev.target && ev.target.closest ? ev.target.closest(".recent-del") : null;
-  if (!btn) return;
-  const slug = btn.getAttribute("data-slug");
-  if (!slug) return;
-  pendingDeleteSlug = slug;
-  pendingDeleteTitle = btn.getAttribute("data-title") || slug;
-  document.getElementById("confirm-delete-story-title").textContent = pendingDeleteTitle;
-  document.getElementById("confirm-delete-story").classList.add("show");
-  document.getElementById("confirm-delete-story").scrollIntoView({ block: "nearest" });
-});
 
 // ---- Delete a category: TWO-STEP confirm.
 // Step 1 (the row's delete icon) only opens the confirm box — it never posts.
