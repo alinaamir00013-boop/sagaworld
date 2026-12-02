@@ -89,7 +89,9 @@
         border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px}
   .live h2{font-size:15px;margin:0 0 10px;color:var(--gold-bright);letter-spacing:.04em}
   .live h2 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
-        background:var(--gold);margin-right:7px}
+        background:#ff3b30;margin-right:7px}
+  .live h2 .dot.blink{animation:live-dot-blink 1.1s ease-in-out infinite}
+  @keyframes live-dot-blink{0%,100%{opacity:1}50%{opacity:.15}}
   .live-row{padding:9px 0;border-top:1px solid var(--line-soft);font-size:14px}
   .live-row:first-of-type{border-top:0}
   .live-row.building b{color:var(--gold)}
@@ -450,6 +452,9 @@ function renderLive() {
     return;
   }
   const now = Date.now();
+  const publishing = !!(liveData.building || (liveData.pending || []).length);
+  const liveDot = document.querySelector("#live-status .dot");
+  if (liveDot) liveDot.classList.toggle("blink", publishing);
   let html = "";
   if (liveData.building) {
     const b = liveData.building;
