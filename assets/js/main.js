@@ -520,7 +520,7 @@
    regenerated. No follower count is ever shown anywhere. */
 (function () {
   var PUSH_WORKER_URL = "https://sagaworld-push.blovedapp100.workers.dev";
-  var PUSH_VAPID_PUBLIC_KEY = "BGVK3YTl8_WJ7sjXTMgHyBpB4gAIcS8r_8B-wtsNTpKTULl6gWj89V8qOI0PxiOREVaJ9IUHUZ_JvRccwESN0yg";
+  var PUSH_VAPID_PUBLIC_KEY = "BNgU7XGMlfaRP9QlpCLKnljlDhlIXJ-tjd3gbDSXqanvVqziCxzfLQKvbfAH33Cn4Uki_wnTCiM69kUVQETEZbs";
   var PUSH_CONFIGURED = PUSH_WORKER_URL && PUSH_WORKER_URL.indexOf("REPLACE-WITH-YOUR-SUBDOMAIN") === -1;
   var FOLLOW_KEY = "sagaworld-follow-v1";
   var FLASH_TIMER = null;
