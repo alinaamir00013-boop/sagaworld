@@ -50,6 +50,29 @@
   .status.ok{border-color:var(--gold)}
   .status.err{border-color:var(--crimson)}
   .status a{color:var(--gold);font-weight:700}
+  .live{margin:0 0 22px;padding:16px 18px;background:var(--surface);
+        border:1px solid var(--line);border-radius:12px}
+  .live h2{font-size:15px;margin:0 0 10px;color:var(--text)}
+  .live h2 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
+        background:var(--gold);margin-right:6px}
+  .live-row{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .live-row:first-of-type{border-top:0}
+  .live-row.building b{color:var(--gold)}
+  .live-cat{color:var(--muted)}
+  .live-timer{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+  .live-empty{color:var(--muted);margin:0;font-size:14px}
+  .live-recent{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+  .live-recent ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+  .live-recent li{margin:4px 0}
+  .live-recent a{color:var(--gold);font-weight:700}
+  .live-time{color:var(--muted);font-size:13px}
+  .live-detail{color:var(--muted);font-size:13px}
+  .write-hint{margin:0 0 16px;padding:14px 16px;background:#141210;
+        border:1px solid var(--line);border-radius:10px;font-size:14px;
+        color:var(--muted)}
+  .write-hint h3{margin:0 0 8px;font-size:15px;color:var(--text)}
+  .write-hint ul{margin:0;padding-left:20px}
+  .write-hint li{margin:4px 0}
   .howto{margin-top:26px;border-top:1px solid var(--line);padding-top:18px;
          color:var(--muted);font-size:14px}
   .howto h2{color:var(--text);font-size:16px;margin:0 0 8px}
@@ -64,46 +87,27 @@
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
   <h1>Post a story</h1>
-  <p class="lede">Three ways to post. Pick one, and the story goes live on
+  <p class="lede">Two ways to post. Pick one, and the story goes live on
   SagaWorld — same look and quality as every other post. Publishing takes
   about 15–20 minutes.</p>
 
+  <div class="live" id="live-status">
+    <h2><span class="dot"></span>Live publishing status</h2>
+    <div id="live-status-body"><p class="live-empty">Loading live status…</p></div>
+  </div>
+
   <div class="tabs" role="tablist">
-    <button type="button" class="tab active" id="tab-youtube" data-tab="youtube" role="tab">YouTube link</button>
-    <button type="button" class="tab" id="tab-social" data-tab="social" role="tab">Social media link</button>
+    <button type="button" class="tab active" id="tab-social" data-tab="social" role="tab">Social media link</button>
     <button type="button" class="tab" id="tab-custom" data-tab="custom" role="tab">Custom story</button>
   </div>
 
-  <div class="tab-panel active" id="panel-youtube">
-    <form id="form-youtube">
-      <label for="youtube-url">YouTube link</label>
-      <input type="url" id="youtube-url" name="youtube_url" required
-             placeholder="https://www.youtube.com/watch?v=..."
-             autocomplete="off">
-
-      <label for="category-youtube">Category</label>
-      <select id="category-youtube" class="cat-select" name="category" required></select>
-
-      <label for="title-youtube">Story title <span class="hint">(optional — leave blank
-        to use the video&rsquo;s own title)</span></label>
-      <input type="text" id="title-youtube" name="title" autocomplete="off"
-             placeholder="e.g. My boss cancelled my promotion in front of everyone">
-
-      <label for="thumb-file-youtube">Thumbnail image <span class="hint">(optional — attach
-        your own, JPEG or PNG, up to 2 MB; without one the video&rsquo;s thumbnail is used)</span></label>
-      <input type="file" id="thumb-file-youtube" name="thumb" accept="image/jpeg,image/png">
-      <div class="wordcount" id="thumb-name-youtube"></div>
-
-      <button type="submit" class="submit-btn">Publish story</button>
-    </form>
-  </div>
-
-  <div class="tab-panel" id="panel-social">
+  <div class="tab-panel active" id="panel-social">
     <form id="form-social">
-      <label for="social-url">Social media link <span class="hint">(TikTok, Instagram,
-        Facebook, Reels, X, Snapchat, Pinterest, or any other video link)</span></label>
+      <label for="social-url">Social media link <span class="hint">(any video link —
+        YouTube, TikTok, Instagram, Facebook, Reels, X, Snapchat, Pinterest,
+        or any other platform — YouTube is social media too)</span></label>
       <input type="url" id="social-url" name="url" required
-             placeholder="https://www.tiktok.com/@.../video/..."
+             placeholder="https://www.youtube.com/watch?v=... or https://www.tiktok.com/@.../video/..."
              autocomplete="off">
 
       <label for="category-social">Category</label>
@@ -124,6 +128,19 @@
   </div>
 
   <div class="tab-panel" id="panel-custom">
+    <div class="write-hint">
+      <h3>How to write a good story</h3>
+      <ul>
+        <li>Write in English, in the first person (&ldquo;I&rdquo;).</li>
+        <li>A complete story — a beginning, a middle and a satisfying
+            end. No cliffhanger.</li>
+        <li>At least 300 words. No maximum — write as many as you like.</li>
+        <li>Paragraphs of about 40–60 words each, with a blank line
+            between them.</li>
+        <li>No markdown, bold, italics, headings or links — plain text only.</li>
+        <li>Give it a clear title.</li>
+      </ul>
+    </div>
     <form id="form-custom">
       <label for="title-custom">Story title</label>
       <input type="text" id="title-custom" name="title" required autocomplete="off"
@@ -133,7 +150,7 @@
       <select id="category-custom" class="cat-select" name="category" required></select>
 
       <label for="story-text">Your story <span class="hint">(type or paste the full
-        story — one paragraph per blank line, at least 300 words)</span></label>
+        story — one paragraph per blank line, at least 300 words, no maximum)</span></label>
       <textarea id="story-text" name="story_text" required
         placeholder="My name is...&#10;&#10;It all started when..."></textarea>
       <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
@@ -152,15 +169,14 @@
   <div class="howto">
     <h2>How it works</h2>
     <ol>
-      <li><b>YouTube link:</b> the video&rsquo;s audio is downloaded and
-          transcribed; the story goes live with its audio, read-along text,
-          thumbnail and FAQs.</li>
-      <li><b>Social media link:</b> the same, from a TikTok, Instagram,
-          Facebook, Reels or other video link — the audio is taken from
-          the link.</li>
+      <li><b>Social media link:</b> paste any video link — YouTube, TikTok,
+          Instagram, Facebook, Reels, X or any other platform. The
+          video&rsquo;s audio is downloaded and transcribed; the story goes
+          live with its audio, read-along text, thumbnail and FAQs.</li>
       <li><b>Custom story:</b> the story you type goes live as text only
           (no audio, no read-along) — with a thumbnail you upload, or the
-          category&rsquo;s picture when you don&rsquo;t.</li>
+          category&rsquo;s picture when you don&rsquo;t. No maximum word count:
+          write as many words as you like (at least 300).</li>
       <li>The story goes live automatically. This page watches for it and
           shows you the link as soon as it appears.</li>
     </ol>
@@ -181,6 +197,8 @@
 // in before this file is uploaded — never commit a real secret here.
 const PUBLISH_SECRET = "TljjxdBLRbVPF_icB1dgiO9GbsqGyaoZFQu9tx51Ahk";
 const PUBLISH_URL = "https://sagaworld-push.blovedapp100.workers.dev/publish";
+const STATUS_URL = "https://sagaworld-push.blovedapp100.workers.dev/status";
+const STATUS_EVERY_MS = 20000; // 20s — live status poll
 const SITE_URL = "https://sagaworld.pages.dev";
 const POLL_EVERY_MS = 60000;   // 60s
 const POLL_MAX_TRIES = 30;     // 30 minutes, then stop polling
@@ -223,18 +241,97 @@ function showStatus(html, kind) {
   statusBox.className = "status show" + (kind ? " " + kind : "");
 }
 
-function videoIdFromUrl(url) {
-  const m = url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
+// ---- Live publishing status (survives a refresh — it comes from the Worker) ----
+const liveBox = document.getElementById("live-status-body");
+let liveData = null;
 
-function isYouTubeUrl(url) {
-  return /(^|\.)(youtube\.com|youtu\.be)$/i.test(getHost(url));
+function fmtElapsed(ms) {
+  if (!ms || ms < 0) ms = 0;
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h > 0) return h + "h " + (m % 60) + "m";
+  if (m > 0) return m + "m " + (s % 60) + "s";
+  return s + "s";
 }
-
-function getHost(url) {
-  try { return new URL(url).hostname; } catch (e) { return ""; }
+function fmtTime(iso) {
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString(undefined, { month: "short", day: "numeric",
+      hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
 }
+function renderLive() {
+  if (!liveData) {
+    liveBox.innerHTML = '<p class="live-empty">Loading live status…</p>';
+    return;
+  }
+  const now = Date.now();
+  let html = "";
+  if (liveData.building) {
+    const b = liveData.building;
+    const started = Date.parse(b.started_at || "") || now;
+    html += '<div class="live-row building"><b>Building now</b> &mdash; ' +
+      escapeHtml(b.title || b.slug) +
+      (b.category ? ' <span class="live-cat">(' + escapeHtml(b.category) + ')</span>' : "") +
+      ' <span class="live-timer" data-since="' + started + '">' +
+      fmtElapsed(now - started) + "</span></div>";
+  }
+  (liveData.pending || []).forEach(function (p) {
+    // Safety net: the Worker already keeps the building story out of the
+    // pending list — never show it twice.
+    if (liveData.building && p.slug === liveData.building.slug) return;
+    const req = Date.parse(p.requested_at || "") || now;
+    html += '<div class="live-row queued"><b>Queued</b> &mdash; ' +
+      escapeHtml(p.title || p.slug) +
+      (p.category ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
+      ' <span class="live-timer" data-since="' + req + '">' +
+      fmtElapsed(now - req) + "</span></div>";
+  });
+  if (!liveData.building && !(liveData.pending || []).length) {
+    html += '<p class="live-empty">No stories publishing right now.</p>';
+  }
+  const recent = liveData.recent || [];
+  if (recent.length) {
+    html += '<div class="live-recent"><b>Recent</b><ul>';
+    recent.forEach(function (r) {
+      if (r.state === "published") {
+        const link = r.url || (SITE_URL + "/stories/" + r.slug + ".html");
+        html += "<li>Published &mdash; " +
+          '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.title || r.slug) + "</a>" +
+          (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") + "</li>";
+      } else {
+        html += "<li>Failed &mdash; " + escapeHtml(r.title || r.slug) +
+          (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") +
+          (r.detail ? '<br><span class="live-detail">' + escapeHtml(r.detail) + "</span>" : "") +
+          "</li>";
+      }
+    });
+    html += "</ul></div>";
+  }
+  liveBox.innerHTML = html;
+}
+// Tick the elapsed timers every second without re-fetching.
+setInterval(function () {
+  if (!liveData) return;
+  const now = Date.now();
+  liveBox.querySelectorAll(".live-timer").forEach(function (el) {
+    const since = parseInt(el.getAttribute("data-since"), 10) || now;
+    el.textContent = fmtElapsed(now - since);
+  });
+}, 1000);
+function fetchLive() {
+  fetch(STATUS_URL + "?secret=" + encodeURIComponent(PUBLISH_SECRET),
+    { cache: "no-store" })
+    .then(function (resp) { return resp.json(); })
+    .then(function (data) {
+      if (data && data.ok) { liveData = data; renderLive(); }
+    })
+    .catch(function () { /* keep the last data; retry on the next poll */ });
+}
+fetchLive();
+setInterval(fetchLive, STATUS_EVERY_MS);
 
 function isHttpUrl(url) {
   try {
@@ -304,41 +401,6 @@ function postPublish(body, btn) {
   });
 }
 
-// ---- YouTube form ----
-document.getElementById("form-youtube").addEventListener("submit", function (ev) {
-  ev.preventDefault();
-  const form = this;
-  const url = document.getElementById("youtube-url").value.trim();
-  const category = document.getElementById("category-youtube").value;
-  const title = document.getElementById("title-youtube").value.trim();
-  if (!videoIdFromUrl(url)) {
-    showStatus("That does not look like a YouTube video link. " +
-      "Paste the full link from the video page.", "err");
-    return;
-  }
-  const btn = form.querySelector(".submit-btn");
-  btn.disabled = true;
-  btn.textContent = "Sending…";
-  showStatus("Sending your story to the publisher…", "");
-  readThumbFile(document.getElementById("thumb-file-youtube").files[0]).then(function (thumbDataUrl) {
-    const body = {
-      method: "youtube",
-      youtube_url: url,
-      category: category,
-      title: title,
-      secret: PUBLISH_SECRET
-    };
-    if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
-    btn.disabled = false;
-    btn.textContent = "Publish story";
-    postPublish(body, btn);
-  }).catch(function (msg) {
-    btn.disabled = false;
-    btn.textContent = "Publish story";
-    showStatus(msg, "err");
-  });
-});
-
 // ---- Social media form ----
 document.getElementById("form-social").addEventListener("submit", function (ev) {
   ev.preventDefault();
@@ -349,11 +411,6 @@ document.getElementById("form-social").addEventListener("submit", function (ev) 
   if (!isHttpUrl(url)) {
     showStatus("That does not look like a link. Paste the full link from " +
       "the video page.", "err");
-    return;
-  }
-  if (isYouTubeUrl(url)) {
-    showStatus("That is a YouTube link — please use the YouTube tab for it.",
-      "err");
     return;
   }
   const btn = form.querySelector(".submit-btn");
@@ -391,8 +448,7 @@ storyText.addEventListener("input", function () {
 });
 
 // Show the chosen thumbnail file name under each file input.
-[["thumb-file-youtube", "thumb-name-youtube"],
- ["thumb-file-social", "thumb-name-social"],
+[["thumb-file-social", "thumb-name-social"],
  ["thumb-file-custom", "thumb-name-custom"]].forEach(function (pair) {
   const input = document.getElementById(pair[0]);
   const label = document.getElementById(pair[1]);
