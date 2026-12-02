@@ -219,9 +219,10 @@
       <select id="category-custom" class="cat-select" name="category" required></select>
 
       <label for="story-text">Your story</label>
-      <textarea id="story-text" name="story_text" required
+      <textarea id="story-text" name="story_text"
         placeholder="My name is Sarah, and this is the story of how my own brother tried to take everything from me. It all started on a Tuesday morning when my phone rang..."></textarea>
       <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
+      <div class="wordcount">If you attach an audio file, you can leave the story empty — the site will write it from the audio.</div>
 
       <label for="thumb-file-custom">Thumbnail image <span class="hint">(optional — JPEG or PNG,
         up to 2 MB; without one the category&rsquo;s picture is used)</span></label>
@@ -229,7 +230,7 @@
       <div class="wordcount" id="thumb-name-custom"></div>
 
       <label for="audio-file-custom">Audio file <span class="hint">(optional — the narration of
-        this story, MP3, up to 15 MB; if the story text matches the audio, the post gets the
+        this story, MP3, up to 25 MB; if the story text matches the audio, the post gets the
         read-along highlight like YouTube stories)</span></label>
       <input type="file" id="audio-file-custom" name="audio" accept="audio/*">
       <div class="wordcount" id="audio-name-custom"></div>
@@ -308,7 +309,8 @@
           narration audio and it goes live with the Audio Book player and
           read-along highlight, like a YouTube story; without audio it is
           text only — with a thumbnail you upload, or the category&rsquo;s
-          picture when you don&rsquo;t.</li>
+          picture when you don&rsquo;t. Attach only the audio and leave the
+          story empty, and the site writes the story from the audio.</li>
       <li>The story goes live automatically. This page watches for it and
           shows you the link as soon as it appears.</li>
     </ol>
@@ -341,7 +343,9 @@ const POLL_EVERY_MS = 60000;   // 60s
 const POLL_MAX_TRIES = 30;     // 30 minutes, then stop polling
 const MIN_CUSTOM_WORDS = 300;
 const MAX_THUMB_BYTES = 2 * 1024 * 1024; // 2 MB
-const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
+const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB — base64 upload
+const MAX_AUDIO_RAW_BYTES = 25000000; // 25,000,000 bytes — raw-binary upload cap (safely under KV's 25 MiB value limit)
+const AUDIO_UPLOAD_URL = "https://sagaworld-push.blovedapp100.workers.dev/audio-upload";
 const AUDIO_EXTS = ["mp3", "m4a", "wav", "ogg", "webm", "flac"];
 
 const CATEGORIES = ["Adventure Stories",
@@ -595,12 +599,22 @@ document.getElementById("form-social").addEventListener("submit", function (ev) 
 const storyText = document.getElementById("story-text");
 const wordCountBox = document.getElementById("word-count");
 
-storyText.addEventListener("input", function () {
+function updateWordCount() {
   const n = countWords(storyText.value);
-  wordCountBox.textContent = n + " words" +
-    (n >= MIN_CUSTOM_WORDS ? " — long enough" : " — at least " + MIN_CUSTOM_WORDS + " needed");
-  wordCountBox.className = "wordcount" + (n >= MIN_CUSTOM_WORDS ? " ok" : "");
-});
+  const audioInput = document.getElementById("audio-file-custom");
+  const hasAudio = !!(audioInput.files && audioInput.files[0]);
+  if (hasAudio && n === 0) {
+    wordCountBox.textContent = "0 words — the site will write it from the audio";
+    wordCountBox.className = "wordcount ok";
+  } else {
+    wordCountBox.textContent = n + " words" +
+      (n >= MIN_CUSTOM_WORDS ? " — long enough" : " — at least " + MIN_CUSTOM_WORDS + " needed");
+    wordCountBox.className = "wordcount" + (n >= MIN_CUSTOM_WORDS ? " ok" : "");
+  }
+}
+
+storyText.addEventListener("input", updateWordCount);
+document.getElementById("audio-file-custom").addEventListener("change", updateWordCount);
 
 // Show the chosen file name under each file input.
 [["thumb-file-social", "thumb-name-social"],
@@ -622,14 +636,42 @@ function readThumbFile(file) {
       reject("The thumbnail must be a JPEG or PNG image.");
       return;
     }
-    if (file.size > MAX_THUMB_BYTES) {
-      reject("The thumbnail is over 2 MB — pick a smaller image.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = function () { resolve(reader.result); };
-    reader.onerror = function () { reject("Could not read the thumbnail image."); };
-    reader.readAsDataURL(file);
+    // Compress in the browser before upload: a big PNG (several MB)
+    // takes minutes on a slow connection and can time out, so the
+    // image is drawn to a canvas scaled to fit within 1280x720
+    // (aspect ratio kept — the server still crops to 16:9 and resizes
+    // to 1280x720) and re-encoded as JPEG at quality 0.85, typically
+    // 150–400 KB. The original file size is never rejected — only the
+    // compressed result is checked against the 2 MB cap.
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 1280 / img.naturalWidth,
+        720 / img.naturalHeight);
+      const w = Math.max(1, Math.round(img.naturalWidth * scale));
+      const h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      canvas.toBlob(function (blob) {
+        if (!blob) { reject("Could not read the thumbnail image."); return; }
+        if (blob.size > MAX_THUMB_BYTES) {
+          reject("The thumbnail is over 2 MB — pick a smaller image.");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject("Could not read the thumbnail image."); };
+        reader.readAsDataURL(blob);
+      }, "image/jpeg", 0.85);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject("Could not read the thumbnail image.");
+    };
+    img.src = url;
   });
 }
 
@@ -644,14 +686,51 @@ function readAudioFile(file) {
       reject("The audio must be an MP3, M4A, WAV, OGG, WebM or FLAC file.");
       return;
     }
+    if (file.size > MAX_AUDIO_RAW_BYTES) {
+      // The browser cannot re-encode MP3 on a phone, so an oversized
+      // file is rejected here with guidance — the server compresses
+      // (128k -> 96k) before it ever rejects an audio it already has.
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      reject("This audio is " + mb + " MB — too large to upload (max 25 MB). " +
+        "Please export it as a 96 kbps MP3 (much smaller) and try again.");
+      return;
+    }
     if (file.size > MAX_AUDIO_BYTES) {
-      reject("The audio is over 15 MB — pick a smaller file.");
+      // Large file: it goes up as raw bytes in one request (base64 would
+      // inflate it past KV's 25 MB value cap). The submit handler
+      // uploads it first.
+      resolve({ raw: true, file: file, name: name });
       return;
     }
     const reader = new FileReader();
     reader.onload = function () { resolve({ dataUrl: reader.result, name: name }); };
     reader.onerror = function () { reject("Could not read the audio file."); };
     reader.readAsDataURL(file);
+  });
+}
+
+// Large audio (over 15 MB, up to 25 MB): upload the raw file in one go
+// (no base64 — base64 would inflate it past KV's 25 MB value cap).
+// The Worker stores it and returns an upload id for the /publish call.
+function uploadAudioRaw(file) {
+  showStatus("Uploading audio…", "");
+  return fetch(AUDIO_UPLOAD_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": file.type || "application/octet-stream",
+      "X-Audio-Name": file.name,
+      "X-Publish-Secret": PUBLISH_SECRET
+    },
+    body: file
+  }).then(function (resp) { return resp.json(); }).then(function (data) {
+    if (!data || !data.ok || !data.upload_id) {
+      throw "Audio upload failed: " +
+        ((data && data.error) || "the server rejected the file.");
+    }
+    return { uploadId: data.upload_id };
+  }).catch(function (e) {
+    if (typeof e === "string") throw e;
+    throw "Could not upload the audio — check your connection and try again.";
   });
 }
 
@@ -667,13 +746,18 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
     return;
   }
   const n = countWords(text);
-  if (n < MIN_CUSTOM_WORDS) {
+  const audioFile = document.getElementById("audio-file-custom").files[0];
+  if (!audioFile && n < MIN_CUSTOM_WORDS) {
     showStatus("Your story is only " + n + " words — it needs at least " +
-      MIN_CUSTOM_WORDS + " words to go live.", "err");
+      MIN_CUSTOM_WORDS + " words to go live, or attach the narration audio instead.", "err");
+    return;
+  }
+  if (audioFile && n > 0 && n < MIN_CUSTOM_WORDS) {
+    showStatus("Story text must be at least " + MIN_CUSTOM_WORDS +
+      " words, or leave it empty to transcribe from the audio.", "err");
     return;
   }
   const file = document.getElementById("thumb-file-custom").files[0];
-  const audioFile = document.getElementById("audio-file-custom").files[0];
   btn.disabled = true;
   btn.textContent = "Sending…";
   showStatus("Sending your story to the publisher…", "");
@@ -691,6 +775,21 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
       secret: PUBLISH_SECRET
     };
     if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
+    if (audio && audio.raw) {
+      // Large audio: upload the raw file first, then queue the story
+      // with the upload id (the server keeps the file).
+      btn.textContent = "Uploading audio…";
+      uploadAudioRaw(audio.file).then(function (up) {
+        body.audio_upload_id = up.uploadId;
+        body.audio_name = audio.name;
+        postPublish(body, btn);
+      }).catch(function (msg) {
+        btn.disabled = false;
+        btn.textContent = "Publish story";
+        showStatus(msg, "err");
+      });
+      return;
+    }
     if (audio) {
       body.audio_base64 = audio.dataUrl;
       body.audio_name = audio.name;
