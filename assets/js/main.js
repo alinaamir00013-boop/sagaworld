@@ -528,6 +528,57 @@
   function pushSupported() {
     return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
   }
+  // Browser / environment detection for the Follow guidance message.
+  // iOS Safari only allows Web Push for Home-Screen web apps (Apple rule);
+  // in-app WebViews (Facebook, Instagram, WhatsApp, ...) usually have no
+  // service worker / PushManager at all.
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  }
+  function isStandalone() {
+    return (window.navigator && window.navigator.standalone === true) ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  }
+  function isInAppWebView() {
+    var ua = navigator.userAgent || "";
+    return /FBAN|FBAV|Instagram|WhatsApp|Twitter|Line\/|KAKAOTALK|Snapchat|Pinterest|WeChat|MicroMessenger|GSA\/|TikTok|Musical_ly/i.test(ua) ||
+      (/\bwv\b/.test(ua) && /Android/.test(ua));
+  }
+  function pushGuidance() {
+    if (isIOS() && !isStandalone()) return "Add this site to your Home Screen for notifications";
+    if (isInAppWebView()) return "Open in Chrome, Firefox or Safari for notifications";
+    return "Open in Chrome, Firefox, Edge or Safari for notifications";
+  }
+  function fetchWithTimeout(url, opts, ms) {
+    var ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) {}
+    var p = fetch(url, ctrl ? Object.assign({}, opts, { signal: ctrl.signal }) : opts);
+    if (ctrl) {
+      var timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms || 15000);
+      p = p.then(function (r) { clearTimeout(timer); return r; }, function (e) { clearTimeout(timer); throw e; });
+    }
+    return p;
+  }
+  async function postSubscribe(sub) {
+    // POST the push subscription to the Worker, with ONE retry on a
+    // slow/flaky connection (short timeout each try).
+    var url = PUSH_WORKER_URL.replace(/\/$/, "") + "/subscribe";
+    var body = JSON.stringify(sub.toJSON());
+    var lastErr = null;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        var res = await fetchWithTimeout(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: body
+        }, 15000);
+        if (res.ok) return true;
+        lastErr = new Error("subscribe failed: " + res.status);
+      } catch (e) { lastErr = e; }
+      if (attempt === 0) await new Promise(function (r) { setTimeout(r, 1500); });
+    }
+    throw lastErr || new Error("subscribe failed");
+  }
   function b64ToUint8(base64) {
     var s = base64.replace(/-/g, "+").replace(/_/g, "/");
     while (s.length % 4) s += "=";
@@ -568,8 +619,12 @@
     }, ms || 4000);
   }
   async function followOn(btn) {
+    // Browsers without Web Push (iOS Safari in a regular tab, in-app
+    // WebViews, old browsers): keep the in-site-only follow AND tell the
+    // user how to get notifications — never a dead "Follow failed".
     if (!pushSupported() || !PUSH_CONFIGURED) {
-      setFollowState("site"); // in-site-only follow; push activates once the Worker is configured
+      setFollowState("site"); paintFollowButtons();
+      flashLabel(btn, pushGuidance(), 6000);
       return;
     }
     setFollowState("push"); paintFollowButtons(); // instant: show Following at once, verify in background
@@ -577,18 +632,25 @@
     try {
       reg = await navigator.serviceWorker.register("/sw.js");
     } catch (e) {
-      setFollowState(""); paintFollowButtons();
-      flashLabel(btn, "Follow failed — try again");
+      // Service worker failed (in-app WebView, private mode, ...): fall
+      // back to in-site-only follow + guidance, not "Follow failed".
+      setFollowState("site"); paintFollowButtons();
+      flashLabel(btn, pushGuidance(), 6000);
       return;
     }
     var permission = "default";
     try { permission = await Notification.requestPermission(); } catch (e) {}
     if (permission === "denied") {
-      setFollowState(""); paintFollowButtons();
-      flashLabel(btn, "Blocked — allow notifications in site settings");
+      // Keep the in-site-only follow; tell them where to allow it.
+      setFollowState("site"); paintFollowButtons();
+      flashLabel(btn, "Blocked — allow notifications in site settings", 6000);
       return;
     }
-    if (permission !== "granted") { setFollowState(""); paintFollowButtons(); return; } // dismissed: leave unfollowed
+    if (permission !== "granted") {
+      // Dismissed the prompt: keep the in-site-only follow, no failure.
+      setFollowState("site"); paintFollowButtons();
+      return;
+    }
     try {
       sub = await reg.pushManager.getSubscription();
       if (!sub) {
@@ -597,18 +659,31 @@
           applicationServerKey: b64ToUint8(PUSH_VAPID_PUBLIC_KEY)
         });
       }
-      var res = await fetch(PUSH_WORKER_URL.replace(/\/$/, "") + "/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sub.toJSON())
-      });
-      if (!res.ok) throw new Error("subscribe failed: " + res.status);
+      await postSubscribe(sub);
       setFollowState("push");
     } catch (e) {
-      try { if (sub) await sub.unsubscribe(); } catch (e2) {}
-      setFollowState(""); paintFollowButtons();
-      flashLabel(btn, "Follow failed — try again");
+      // Slow/flaky connection (or a subscribe error): do NOT destroy the
+      // local push subscription and do NOT show "failed". Keep the
+      // in-site-only follow; the next visit retries the server
+      // registration (see syncPendingPush in initFollow).
+      setFollowState("site"); paintFollowButtons();
+      flashLabel(btn, "Following on this site — notifications will try again", 6000);
     }
+  }
+  async function syncPendingPush() {
+    // Complete a push registration that failed earlier (slow connection):
+    // if we have an in-site-only follow but the browser already holds a
+    // push subscription, try to register it with the server now.
+    if (!pushSupported() || !PUSH_CONFIGURED) return;
+    if (followState() !== "site") return;
+    try {
+      var reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) return;
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) return;
+      await postSubscribe(sub);
+      setFollowState("push"); paintFollowButtons();
+    } catch (e) { /* stay on in-site-only follow; retry next visit */ }
   }
   async function followOff() {
     var wasPush = followState() === "push";
@@ -633,6 +708,7 @@
     var btns = document.querySelectorAll(".follow-btn");
     if (!btns.length) return;
     paintFollowButtons();
+    syncPendingPush(); // fire-and-forget: complete an earlier failed push registration
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener("click", function (ev) {
         var btn = ev.currentTarget;
