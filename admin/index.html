@@ -95,6 +95,7 @@
   .live-row{padding:9px 0;border-top:1px solid var(--line-soft);font-size:14px}
   .live-row:first-of-type{border-top:0}
   .live-row.building b{color:var(--gold)}
+  .live-row.failed b{color:var(--crimson)}
   .live-cat{color:var(--muted)}
   .live-timer{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
   .live-empty{color:var(--muted);margin:0;font-size:14px}
@@ -452,7 +453,7 @@ function renderLive() {
     return;
   }
   const now = Date.now();
-  const publishing = !!(liveData.building || (liveData.pending || []).length);
+  const publishing = !!liveData.building;
   const liveDot = document.querySelector("#live-status .dot");
   if (liveDot) liveDot.classList.toggle("blink", publishing);
   let html = "";
@@ -470,6 +471,22 @@ function renderLive() {
     // pending list — never show it twice.
     if (liveData.building && p.slug === liveData.building.slug) return;
     const req = Date.parse(p.requested_at || "") || now;
+    // A pending story that already failed stays queued (the cron retries
+    // it), but showing it as "Queued" with a ticking timer is wrong —
+    // show it as Failed (stopped, no timer) until it is picked up again.
+    const failedRec = (liveData.recent || []).find(function (r) {
+      if (r.slug !== p.slug || r.state !== "failed") return false;
+      const failedAt = Date.parse(r.at || "");
+      return !isNaN(failedAt) && failedAt >= req;
+    });
+    if (failedRec) {
+      html += '<div class="live-row failed"><b>Failed</b> &mdash; ' +
+        escapeHtml(p.title || p.slug) +
+        (p.category ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
+        " &mdash; will retry automatically" +
+        ' <span class="live-time">' + fmtTime(failedRec.at || "") + "</span></div>";
+      return;
+    }
     html += '<div class="live-row queued"><b>Queued</b> &mdash; ' +
       escapeHtml(p.title || p.slug) +
       (p.category ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
