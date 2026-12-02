@@ -98,6 +98,13 @@
   .live-row.failed b{color:var(--crimson)}
   .live-cat{color:var(--muted)}
   .live-timer{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+  /* Live build progress — flat gold fill on a recessed charcoal track
+     (no shadow/glow, inset only). Rendered only when the server
+     reports a progress number; never animated or estimated. */
+  .live-progress{height:8px;background:var(--surface-3);border-radius:4px;overflow:hidden;margin:9px 0 5px}
+  .live-progress-fill{height:100%;background:var(--gold);border-radius:4px}
+  .live-progress-label{font-size:13px;color:var(--muted)}
+  .live-progress-label b{color:var(--gold);font-variant-numeric:tabular-nums}
   .live-empty{color:var(--muted);margin:0;font-size:14px}
   .live-recent{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
   .live-recent>b{color:var(--gold-bright);letter-spacing:.04em;font-size:14px}
@@ -464,7 +471,19 @@ function renderLive() {
       escapeHtml(b.title || b.slug) +
       (b.category ? ' <span class="live-cat">(' + escapeHtml(b.category) + ')</span>' : "") +
       ' <span class="live-timer" data-since="' + started + '">' +
-      fmtElapsed(now - started) + "</span></div>";
+      fmtElapsed(now - started) + "</span>";
+    // Real build progress, straight from the server on every poll —
+    // the pipeline posts it only when it reaches a real stage. No
+    // number yet (old build still running) means no bar and no %:
+    // never animate, estimate, or fake one.
+    if (typeof b.progress === "number") {
+      const pct = Math.max(0, Math.min(100, Math.round(b.progress)));
+      html += '<div class="live-progress"><div class="live-progress-fill" style="width:' + pct + '%"></div></div>';
+      html += '<div class="live-progress-label">' +
+        (b.stage ? escapeHtml(b.stage) + " &middot; " : "") +
+        "<b>" + pct + "%</b></div>";
+    }
+    html += "</div>";
   }
   (liveData.pending || []).forEach(function (p) {
     // Safety net: the Worker already keeps the building story out of the
