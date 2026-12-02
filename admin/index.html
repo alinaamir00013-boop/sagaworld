@@ -1,1 +1,471 @@
-<!-- admin panel -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Post a Story — SagaWorld Admin</title>
+<style>
+  :root{--bg:#141210;--surface:#1d1a17;--line:#2e2a26;--crimson:#c1272d;
+        --gold:#c9a227;--text:#f2ede6;--muted:#b3a99c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+       line-height:1.55}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 20px 60px}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:800;
+         color:var(--gold);letter-spacing:.5px}
+  .brand span{color:var(--text)}
+  .tagline{color:var(--muted);margin:2px 0 22px;font-size:14px;letter-spacing:.14em;
+           text-transform:uppercase}
+  h1{font-size:22px;margin:0 0 6px}
+  p.lede{color:var(--muted);margin:0 0 22px}
+  .tabs{display:flex;gap:8px}
+  .tab{flex:1;padding:11px 6px;font-size:14px;font-weight:700;color:var(--muted);
+       background:var(--surface);border:1px solid var(--line);border-bottom:0;
+       border-radius:10px 10px 0 0;cursor:pointer}
+  .tab.active{color:var(--gold);background:#241f1b}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+  form{background:var(--surface);border:1px solid var(--line);border-radius:0 0 12px 12px;
+       padding:22px}
+  .tab-panel:first-child form{border-radius:12px}
+  label{display:block;font-weight:600;margin:16px 0 6px}
+  label:first-child{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input[type=url],input[type=text],select,textarea{width:100%;padding:11px 12px;
+       font-size:15px;color:var(--text);background:#141210;border:1px solid var(--line);
+       border-radius:8px;font-family:inherit}
+  textarea{min-height:340px;line-height:1.6;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  input[type=file]{width:100%;color:var(--muted);font-size:14px}
+  .wordcount{font-size:13px;color:var(--muted);margin-top:6px}
+  .wordcount.ok{color:var(--gold)}
+  button[type=submit]{margin-top:22px;width:100%;padding:13px;font-size:16px;font-weight:700;
+       color:#fff;background:var(--crimson);border:0;border-radius:8px;cursor:pointer}
+  button[type=submit]:disabled{opacity:.55;cursor:wait}
+  .status{margin-top:18px;padding:14px 16px;border-radius:8px;display:none;
+          border:1px solid var(--line);background:#141210}
+  .status.show{display:block}
+  .status.ok{border-color:var(--gold)}
+  .status.err{border-color:var(--crimson)}
+  .status a{color:var(--gold);font-weight:700}
+  .howto{margin-top:26px;border-top:1px solid var(--line);padding-top:18px;
+         color:var(--muted);font-size:14px}
+  .howto h2{color:var(--text);font-size:16px;margin:0 0 8px}
+  .howto ol{margin:0;padding-left:20px}
+  .howto li{margin:4px 0}
+  .private{margin-top:18px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Saga<span>World</span></div>
+  <div class="tagline">Every story, a new world &middot; Admin</div>
+
+  <h1>Post a story</h1>
+  <p class="lede">Three ways to post. Pick one, and the story goes live on
+  SagaWorld — same look and quality as every other post. Publishing takes
+  about 15–20 minutes.</p>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" id="tab-youtube" data-tab="youtube" role="tab">YouTube link</button>
+    <button type="button" class="tab" id="tab-social" data-tab="social" role="tab">Social media link</button>
+    <button type="button" class="tab" id="tab-custom" data-tab="custom" role="tab">Custom story</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-youtube">
+    <form id="form-youtube">
+      <label for="youtube-url">YouTube link</label>
+      <input type="url" id="youtube-url" name="youtube_url" required
+             placeholder="https://www.youtube.com/watch?v=..."
+             autocomplete="off">
+
+      <label for="category-youtube">Category</label>
+      <select id="category-youtube" class="cat-select" name="category" required></select>
+
+      <label for="title-youtube">Story title <span class="hint">(optional — leave blank
+        to use the video&rsquo;s own title)</span></label>
+      <input type="text" id="title-youtube" name="title" autocomplete="off"
+             placeholder="e.g. My boss cancelled my promotion in front of everyone">
+
+      <label for="thumb-file-youtube">Thumbnail image <span class="hint">(optional — attach
+        your own, JPEG or PNG, up to 2 MB; without one the video&rsquo;s thumbnail is used)</span></label>
+      <input type="file" id="thumb-file-youtube" name="thumb" accept="image/jpeg,image/png">
+      <div class="wordcount" id="thumb-name-youtube"></div>
+
+      <button type="submit" class="submit-btn">Publish story</button>
+    </form>
+  </div>
+
+  <div class="tab-panel" id="panel-social">
+    <form id="form-social">
+      <label for="social-url">Social media link <span class="hint">(TikTok, Instagram,
+        Facebook, Reels, X, Snapchat, Pinterest, or any other video link)</span></label>
+      <input type="url" id="social-url" name="url" required
+             placeholder="https://www.tiktok.com/@.../video/..."
+             autocomplete="off">
+
+      <label for="category-social">Category</label>
+      <select id="category-social" class="cat-select" name="category" required></select>
+
+      <label for="title-social">Story title <span class="hint">(optional — leave blank
+        to use the video&rsquo;s own title)</span></label>
+      <input type="text" id="title-social" name="title" autocomplete="off"
+             placeholder="e.g. My boss cancelled my promotion in front of everyone">
+
+      <label for="thumb-file-social">Thumbnail image <span class="hint">(optional — attach
+        your own, JPEG or PNG, up to 2 MB; without one the video&rsquo;s thumbnail is used)</span></label>
+      <input type="file" id="thumb-file-social" name="thumb" accept="image/jpeg,image/png">
+      <div class="wordcount" id="thumb-name-social"></div>
+
+      <button type="submit" class="submit-btn">Publish story</button>
+    </form>
+  </div>
+
+  <div class="tab-panel" id="panel-custom">
+    <form id="form-custom">
+      <label for="title-custom">Story title</label>
+      <input type="text" id="title-custom" name="title" required autocomplete="off"
+             placeholder="e.g. My boss cancelled my promotion in front of everyone">
+
+      <label for="category-custom">Category</label>
+      <select id="category-custom" class="cat-select" name="category" required></select>
+
+      <label for="story-text">Your story <span class="hint">(type or paste the full
+        story — one paragraph per blank line, at least 300 words)</span></label>
+      <textarea id="story-text" name="story_text" required
+        placeholder="My name is...&#10;&#10;It all started when..."></textarea>
+      <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
+
+      <label for="thumb-file-custom">Thumbnail image <span class="hint">(optional — JPEG or PNG,
+        up to 2 MB; without one the category&rsquo;s picture is used)</span></label>
+      <input type="file" id="thumb-file-custom" name="thumb" accept="image/jpeg,image/png">
+      <div class="wordcount" id="thumb-name-custom"></div>
+
+      <button type="submit" class="submit-btn">Publish story</button>
+    </form>
+  </div>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <div class="howto">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>YouTube link:</b> the video&rsquo;s audio is downloaded and
+          transcribed; the story goes live with its audio, read-along text,
+          thumbnail and FAQs.</li>
+      <li><b>Social media link:</b> the same, from a TikTok, Instagram,
+          Facebook, Reels or other video link — the audio is taken from
+          the link.</li>
+      <li><b>Custom story:</b> the story you type goes live as text only
+          (no audio, no read-along) — with a thumbnail you upload, or the
+          category&rsquo;s picture when you don&rsquo;t.</li>
+      <li>The story goes live automatically. This page watches for it and
+          shows you the link as soon as it appears.</li>
+    </ol>
+    <p>Videos older than a year, videos from verified YouTube channels,
+    stories already on the site, and custom stories under 300 words are
+    rejected automatically. A social link that cannot be downloaded is
+    rejected too.</p>
+  </div>
+
+  <p class="private">This page is not linked from the site — keep its address
+  private. It sends your request only to the SagaWorld publisher; nothing
+  is stored in your browser.</p>
+</div>
+
+<script>
+"use strict";
+// Publish secret for the Worker endpoint. The real secret is substituted
+// in before this file is uploaded — never commit a real secret here.
+const PUBLISH_SECRET = "TljjxdBLRbVPF_icB1dgiO9GbsqGyaoZFQu9tx51Ahk";
+const PUBLISH_URL = "https://sagaworld-push.blovedapp100.workers.dev/publish";
+const SITE_URL = "https://sagaworld.pages.dev";
+const POLL_EVERY_MS = 60000;   // 60s
+const POLL_MAX_TRIES = 30;     // 30 minutes, then stop polling
+const MIN_CUSTOM_WORDS = 300;
+const MAX_THUMB_BYTES = 2 * 1024 * 1024; // 2 MB
+
+const CATEGORIES = ["Adventure Stories",
+  "Animal Stories", "Cheating Stories", "Crime Stories",
+  "Entitled People Stories", "Family Betrayal", "Fantasy Stories",
+  "Funny Stories", "HOA Stories", "Hidden Wealth", "Horror Stories",
+  "Inspirational Stories", "Judge Stories", "Justice Served",
+  "Karma Stories", "Love Stories", "Moral Stories", "Mystery Stories",
+  "Native American's", "Reddit Stories", "Revenge Stories", "Sad Stories",
+  "Spanish Stories", "Workplace Stories"];
+
+const statusBox = document.getElementById("status");
+
+// ---- tabs ----
+document.querySelectorAll(".tab").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("active"); });
+    document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.getAttribute("data-tab")).classList.add("active");
+  });
+});
+
+// ---- category dropdowns (one per form) ----
+document.querySelectorAll(".cat-select").forEach(function (sel) {
+  CATEGORIES.forEach(function (c) {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = c;
+    sel.appendChild(o);
+  });
+});
+
+function showStatus(html, kind) {
+  statusBox.innerHTML = html;
+  statusBox.className = "status show" + (kind ? " " + kind : "");
+}
+
+function videoIdFromUrl(url) {
+  const m = url.match(/(?:v=|youtu\.be\/|\/shorts\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function isYouTubeUrl(url) {
+  return /(^|\.)(youtube\.com|youtu\.be)$/i.test(getHost(url));
+}
+
+function getHost(url) {
+  try { return new URL(url).hostname; } catch (e) { return ""; }
+}
+
+function isHttpUrl(url) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch (e) { return false; }
+}
+
+function countWords(text) {
+  const t = (text || "").trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+function pollLive(slug) {
+  const storyUrl = SITE_URL + "/stories/" + slug + ".html";
+  let tries = 0;
+  showStatus("Queued &mdash; building your story, it will go live in about " +
+    "15–20 minutes. Watching for it now&hellip;", "ok");
+  const timer = setInterval(function () {
+    tries++;
+    fetch(storyUrl, { cache: "no-store" }).then(function (resp) {
+      if (resp.status === 200) {
+        clearInterval(timer);
+        showStatus("Your story is <strong>LIVE</strong>: " +
+          '<a href="' + storyUrl + '">' + storyUrl + "</a>", "ok");
+      } else if (tries >= POLL_MAX_TRIES) {
+        clearInterval(timer);
+        showStatus("Still building &mdash; the story is taking longer than " +
+          "usual. Check the site in a few minutes: " +
+          '<a href="' + storyUrl + '">' + storyUrl + "</a>", "");
+      }
+    }).catch(function () {
+      if (tries >= POLL_MAX_TRIES) {
+        clearInterval(timer);
+        showStatus("Still building &mdash; the story is taking longer than " +
+          "usual. Check the site in a few minutes: " +
+          '<a href="' + storyUrl + '">' + storyUrl + "</a>", "");
+      }
+    });
+  }, POLL_EVERY_MS);
+}
+
+function postPublish(body, btn) {
+  btn.disabled = true;
+  const oldLabel = btn.textContent;
+  btn.textContent = "Sending…";
+  showStatus("Sending your story to the publisher…", "");
+  fetch(PUBLISH_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  }).then(function (resp) { return resp.json(); }).then(function (data) {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+    if (data && data.ok && data.slug) {
+      pollLive(data.slug);
+    } else {
+      showStatus("Could not queue the story: " +
+        escapeHtml((data && data.error) || "the publisher returned an error.") +
+        " Check the link and category and try again.", "err");
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+    showStatus("Could not reach the publisher. Check your connection and " +
+      "try again.", "err");
+  });
+}
+
+// ---- YouTube form ----
+document.getElementById("form-youtube").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const form = this;
+  const url = document.getElementById("youtube-url").value.trim();
+  const category = document.getElementById("category-youtube").value;
+  const title = document.getElementById("title-youtube").value.trim();
+  if (!videoIdFromUrl(url)) {
+    showStatus("That does not look like a YouTube video link. " +
+      "Paste the full link from the video page.", "err");
+    return;
+  }
+  const btn = form.querySelector(".submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+  showStatus("Sending your story to the publisher…", "");
+  readThumbFile(document.getElementById("thumb-file-youtube").files[0]).then(function (thumbDataUrl) {
+    const body = {
+      method: "youtube",
+      youtube_url: url,
+      category: category,
+      title: title,
+      secret: PUBLISH_SECRET
+    };
+    if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
+    btn.disabled = false;
+    btn.textContent = "Publish story";
+    postPublish(body, btn);
+  }).catch(function (msg) {
+    btn.disabled = false;
+    btn.textContent = "Publish story";
+    showStatus(msg, "err");
+  });
+});
+
+// ---- Social media form ----
+document.getElementById("form-social").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const form = this;
+  const url = document.getElementById("social-url").value.trim();
+  const category = document.getElementById("category-social").value;
+  const title = document.getElementById("title-social").value.trim();
+  if (!isHttpUrl(url)) {
+    showStatus("That does not look like a link. Paste the full link from " +
+      "the video page.", "err");
+    return;
+  }
+  if (isYouTubeUrl(url)) {
+    showStatus("That is a YouTube link — please use the YouTube tab for it.",
+      "err");
+    return;
+  }
+  const btn = form.querySelector(".submit-btn");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+  showStatus("Sending your story to the publisher…", "");
+  readThumbFile(document.getElementById("thumb-file-social").files[0]).then(function (thumbDataUrl) {
+    const body = {
+      method: "social",
+      url: url,
+      category: category,
+      title: title,
+      secret: PUBLISH_SECRET
+    };
+    if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
+    btn.disabled = false;
+    btn.textContent = "Publish story";
+    postPublish(body, btn);
+  }).catch(function (msg) {
+    btn.disabled = false;
+    btn.textContent = "Publish story";
+    showStatus(msg, "err");
+  });
+});
+
+// ---- Custom story form ----
+const storyText = document.getElementById("story-text");
+const wordCountBox = document.getElementById("word-count");
+
+storyText.addEventListener("input", function () {
+  const n = countWords(storyText.value);
+  wordCountBox.textContent = n + " words" +
+    (n >= MIN_CUSTOM_WORDS ? " — long enough" : " — at least " + MIN_CUSTOM_WORDS + " needed");
+  wordCountBox.className = "wordcount" + (n >= MIN_CUSTOM_WORDS ? " ok" : "");
+});
+
+// Show the chosen thumbnail file name under each file input.
+[["thumb-file-youtube", "thumb-name-youtube"],
+ ["thumb-file-social", "thumb-name-social"],
+ ["thumb-file-custom", "thumb-name-custom"]].forEach(function (pair) {
+  const input = document.getElementById(pair[0]);
+  const label = document.getElementById(pair[1]);
+  input.addEventListener("change", function () {
+    const f = input.files && input.files[0];
+    label.textContent = f ? ("Selected: " + f.name) : "";
+  });
+});
+
+function readThumbFile(file) {
+  return new Promise(function (resolve, reject) {
+    if (!file) { resolve(null); return; }
+    if (file.type !== "image/jpeg" && file.type !== "image/png") {
+      reject("The thumbnail must be a JPEG or PNG image.");
+      return;
+    }
+    if (file.size > MAX_THUMB_BYTES) {
+      reject("The thumbnail is over 2 MB — pick a smaller image.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function () { resolve(reader.result); };
+    reader.onerror = function () { reject("Could not read the thumbnail image."); };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("form-custom").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const form = this;
+  const btn = form.querySelector(".submit-btn");
+  const title = document.getElementById("title-custom").value.trim();
+  const category = document.getElementById("category-custom").value;
+  const text = storyText.value;
+  if (!title) {
+    showStatus("Give your story a title.", "err");
+    return;
+  }
+  const n = countWords(text);
+  if (n < MIN_CUSTOM_WORDS) {
+    showStatus("Your story is only " + n + " words — it needs at least " +
+      MIN_CUSTOM_WORDS + " words to go live.", "err");
+    return;
+  }
+  const file = document.getElementById("thumb-file-custom").files[0];
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+  showStatus("Sending your story to the publisher…", "");
+  readThumbFile(file).then(function (thumbDataUrl) {
+    const body = {
+      method: "custom",
+      title: title,
+      category: category,
+      story_text: text,
+      secret: PUBLISH_SECRET
+    };
+    if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
+    btn.disabled = false;
+    btn.textContent = "Publish story";
+    postPublish(body, btn);
+  }).catch(function (msg) {
+    btn.disabled = false;
+    btn.textContent = "Publish story";
+    showStatus(msg, "err");
+  });
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;",
+             "'": "&#39;" }[c];
+  });
+}
+</script>
+</body>
+</html>
