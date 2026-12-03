@@ -114,6 +114,11 @@
        padding:12px 4px 10px;text-align:center;min-width:0}
   .stat-num{font-size:22px;font-weight:800;color:var(--gold-bright);
        font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;overflow:hidden}
+  /* Count-up flash: when a stat number changes, it briefly pops brighter
+     and slightly larger while it counts to the new value — inside its
+     own element only, no glow outside the number. */
+  .stat-num.bump{animation:stat-bump .7s ease}
+  @keyframes stat-bump{0%{transform:scale(1.12);color:#ffe9a8}100%{transform:scale(1);color:var(--gold-bright)}}
   .stat-label{font-size:11px;color:var(--muted);letter-spacing:.06em;
        text-transform:uppercase;margin-top:4px;white-space:nowrap;overflow:hidden}
   @media (max-width:480px){
@@ -443,6 +448,7 @@ const DELETE_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete";
 const DELETE_CATEGORY_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete-category";
 const CATEGORIES_URL = "https://sagaworld-push.blovedapp100.workers.dev/categories";
 const STATUS_EVERY_MS = 20000; // 20s — live status poll
+const STATS_EVERY_MS = 1000; // 1s — stat boxes update live, like YouTube
 const SITE_URL = "https://sagaworld.pages.dev";
 const STORIES_URL = "stories.json"; // same-origin list of {slug, title, category}
 const POLL_EVERY_MS = 60000;   // 60s
@@ -630,16 +636,33 @@ fetchLive();
 setInterval(fetchLive, STATUS_EVERY_MS);
 
 // ---- Site stats (Daily / Monthly / Lifetime / Follow) ----
-// Numbers come from GET /stats only, on the same 20s cadence as the
-// Live status poll. Never animate, estimate, or fake a number: a 0 is
-// shown as 0, and a failed fetch simply keeps the last numbers.
+// Numbers come from GET /stats only, polled every 1 second so a new
+// view shows up almost instantly. When a number changes, it counts up (or down) to
+// the new value like a YouTube subscriber count — always landing
+// exactly on the server value, never estimated or faked. A 0 is shown
+// as 0, and a failed fetch simply keeps the last numbers.
 function setStat(id, v) {
   var el = document.getElementById(id);
   if (!el) return;
   var n = (typeof v === "number" && isFinite(v)) ? Math.max(0, Math.floor(v)) : 0;
-  el.textContent = String(n);
+  var cur = parseInt(el.textContent, 10);
+  if (isNaN(cur)) cur = 0;
+  if (n === cur) return;
+  var from = cur, to = n, start = null, dur = 700;
+  function step(ts) {
+    if (start === null) start = ts;
+    var p = Math.min(1, (ts - start) / dur);
+    el.textContent = String(Math.round(from + (to - from) * p));
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = String(to);
+  }
+  requestAnimationFrame(step);
+  el.classList.remove("bump");
+  void el.offsetWidth;
+  el.classList.add("bump");
 }
 function fetchStats() {
+  if (document.hidden) return; // tab not visible — don't burn Worker requests
   fetch(STATS_URL, { cache: "no-store" })
     .then(function (resp) { return resp.json(); })
     .then(function (data) {
@@ -653,7 +676,10 @@ function fetchStats() {
     .catch(function () { /* keep the last numbers; retry on the next poll */ });
 }
 fetchStats();
-setInterval(fetchStats, STATUS_EVERY_MS);
+setInterval(fetchStats, STATS_EVERY_MS);
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) fetchStats();
+});
 
 function isHttpUrl(url) {
   try {
