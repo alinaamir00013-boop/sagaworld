@@ -788,11 +788,19 @@ function postPublish(body, btn) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
-  }).then(function (resp) { return resp.json(); }).then(function (data) {
+  }).then(function (resp) {
+    return resp.json().then(function (data) { return { status: resp.status, data: data }; });
+  }).then(function (out) {
+    var data = out.data;
     btn.disabled = false;
     btn.textContent = oldLabel;
     if (data && data.ok && data.slug) {
       pollLive(data.slug);
+    } else if (out.status === 409 || (data && data.error === "already queued")) {
+      // Not a failure: the story is already in the queue (e.g. submitted
+      // twice). Say so plainly instead of sounding like something is wrong.
+      showStatus("This story is already queued — it will publish soon. " +
+        "No need to submit it again.", "");
     } else {
       showStatus("Could not queue the story: " +
         escapeHtml((data && data.error) || "the publisher returned an error.") +
