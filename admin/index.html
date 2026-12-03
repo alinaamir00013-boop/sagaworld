@@ -108,7 +108,7 @@
   /* Site stat boxes — Daily / Monthly / Follow. Numbers only,
      big gold numerals, minimal labels; same charcoal/gold premium card
      as the Live status card. Values come from GET /stats only. */
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 22px}
   .stat-box{background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px;
        padding:12px 4px 10px;text-align:center;min-width:0}
@@ -293,6 +293,7 @@
     <div class="stat-box"><div class="stat-num" id="stat-daily">0</div><div class="stat-label">Daily</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-monthly">0</div><div class="stat-label">Monthly</div></div>
     <div class="stat-box"><div class="stat-num" id="stat-follow">0</div><div class="stat-label">Follow</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-earnings">$0.00</div><div class="stat-label">Earnings</div></div>
   </div>
 
   <div class="publish-grid">
@@ -818,6 +819,12 @@ function setStat(id, v) {
   });
   setTimeout(function () { buildStatDigits(el, newStr); }, ROLL_DUR + 80);
 }
+function setEarnings(v) {
+  var el = document.getElementById("stat-earnings");
+  if (!el) return;
+  var n = (typeof v === "number" && isFinite(v)) ? Math.max(0, v) : 0;
+  el.textContent = "$" + n.toFixed(2);
+}
 function fetchStats() {
   if (document.hidden) return; // tab not visible — don't burn Worker requests
   fetch(STATS_URL, { cache: "no-store" })
@@ -828,6 +835,7 @@ function fetchStats() {
       setStat("stat-monthly", data.monthly);
       setStat("stat-follow", data.followers);
       setStat("stat-live", data.live);
+      setEarnings(data.earnings ? data.earnings.today_revenue : 0);
     })
     .catch(function () { /* keep the last numbers; retry on the next poll */ });
 }
