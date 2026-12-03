@@ -407,6 +407,19 @@
     </div>
     <div class="mini-status" id="delete-category-status" role="status" aria-live="polite"></div>
   </div>
+
+  <div class="admin-section" id="section-purge-records">
+    <h2>Server records</h2>
+    <p>Delete all old server records (queued stories, status entries, failed attempts). Your live stories on the site are NOT touched — only the server's records are cleared. Use it when the panel wrongly says a story is already queued.</p>
+    <button type="button" class="danger-btn" id="purge-records-btn">Delete all server records</button>
+    <div class="confirm-box" id="confirm-purge-records">
+      <p><b>Delete all server records?</b></p>
+      <p class="warn">This only clears the server's queue and status records. Your live stories stay exactly as they are. This cannot be undone.</p>
+      <button type="button" class="danger-btn" id="confirm-purge-records-yes">Yes, delete server records</button>
+      <button type="button" class="cancel-btn" id="confirm-purge-records-cancel">Cancel</button>
+    </div>
+    <div class="mini-status" id="purge-records-status" role="status" aria-live="polite"></div>
+  </div>
   </div><!-- /admin-grid -->
 
   <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -448,6 +461,7 @@ const STATS_URL = "https://sagaworld-push.blovedapp100.workers.dev/stats";
 const CATEGORY_URL = "https://sagaworld-push.blovedapp100.workers.dev/category";
 const DELETE_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete";
 const DELETE_CATEGORY_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete-category";
+const PURGE_URL = "https://sagaworld-push.blovedapp100.workers.dev/admin/purge-records";
 const CATEGORIES_URL = "https://sagaworld-push.blovedapp100.workers.dev/categories";
 const STATUS_EVERY_MS = 20000; // 20s — live status poll
 const STATS_EVERY_MS = 1000; // 1s — stat boxes update live, like YouTube
@@ -1360,6 +1374,41 @@ document.getElementById("confirm-delete-category-yes").addEventListener("click",
   }).catch(function () {
     btn.disabled = false;
     showMiniStatus(statusEl, "Could not reach the publisher. Check your " +
+      "connection and try again.", "err");
+  });
+});
+
+// ---- Server records purge (two-step confirm, like deletes) ----
+document.getElementById("purge-records-btn").addEventListener("click", function () {
+  document.getElementById("confirm-purge-records").classList.add("show");
+});
+document.getElementById("confirm-purge-records-cancel").addEventListener("click", function () {
+  document.getElementById("confirm-purge-records").classList.remove("show");
+});
+document.getElementById("confirm-purge-records-yes").addEventListener("click", function () {
+  const box = document.getElementById("confirm-purge-records");
+  const statusEl = document.getElementById("purge-records-status");
+  const btn = document.getElementById("purge-records-btn");
+  box.classList.remove("show");
+  btn.disabled = true;
+  showMiniStatus(statusEl, "Deleting server records…", "");
+  fetch(PURGE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ secret: PUBLISH_SECRET })
+  }).then(function (resp) { return resp.json(); }).then(function (data) {
+    btn.disabled = false;
+    if (data && data.ok) {
+      showMiniStatus(statusEl, "Cleared " + (data.deleted || 0) +
+        " server records. Your live stories are untouched.", "ok");
+      fetchLive();
+    } else {
+      showMiniStatus(statusEl, "Could not clear server records: " +
+        escapeHtml((data && data.error) || "the server returned an error."), "err");
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    showMiniStatus(statusEl, "Could not reach the server. Check your " +
       "connection and try again.", "err");
   });
 });
