@@ -177,6 +177,34 @@
   .live-recent-scroll::-webkit-scrollbar-thumb{background:transparent;border:0}
   .live-recent-scroll::-webkit-scrollbar-track{background:transparent;border:0}
   .live-recent-scroll{scrollbar-color:transparent transparent}
+  /* Custom dropdowns (2026-12-03): a native <select> popup is drawn by the
+     browser/OS, so its scrollbar line can NEVER be hidden with CSS. These
+     div dropdowns replace all four panel selects — the list scrolls but
+     shows NO scrollbar line anywhere. The real <select> stays hidden in
+     the DOM so every existing .value / change handler keeps working. */
+  .csel{position:relative}
+  .csel>select{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+  .csel-btn{position:relative;display:block;width:100%;text-align:left;padding:12px 36px 12px 12px;
+    font-size:15px;font-family:inherit;color:var(--text);background:#141210;
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.45);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .csel-btn::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;
+    border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);
+    transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .csel.open .csel-btn::after{transform:translateY(-30%) rotate(225deg)}
+  .csel-btn:focus{outline:2px solid var(--gold);outline-offset:-2px}
+  .csel-btn:disabled{opacity:.45;cursor:not-allowed}
+  .csel-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;
+    max-height:224px;overflow-y:auto;background:#141210;border:1px solid var(--gold);
+    border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:none;
+    scrollbar-width:none;-ms-overflow-style:none;scrollbar-color:transparent transparent}
+  .csel-list::-webkit-scrollbar{width:0;height:0;display:none}
+  .csel-list::-webkit-scrollbar-thumb{background:transparent;border:0}
+  .csel-list::-webkit-scrollbar-track{background:transparent;border:0}
+  .csel.open .csel-list{display:block}
+  .csel-opt{padding:10px 12px;cursor:pointer;font-size:15px;color:var(--text)}
+  .csel-opt:hover,.csel-opt.sel{background:rgba(201,162,39,.16)}
   .live-recent .live-recent-scroll ul{margin:0;padding:4px 8px;list-style:none;font-size:14px}
   .live-recent .live-recent-scroll li{margin:0;padding:7px 6px;
         border-top:1px solid rgba(201,162,39,.12)}
@@ -508,6 +536,62 @@ document.querySelectorAll(".cat-select").forEach(function (sel) {
     sel.appendChild(o);
   });
 });
+
+// ---- Custom dropdowns: replace every native <select> (its popup is drawn
+// by the browser, so the scrollbar line can never be hidden with CSS).
+// The native select stays hidden in the DOM; picking an option sets its
+// value + fires "change", so all existing logic keeps working. The list
+// scrolls with NO visible scrollbar (same hiding rules as the Recent box).
+function makeCustomSelect(sel){
+  if(!sel || sel.dataset.csel) return;
+  sel.dataset.csel = "1";
+  var wrap = document.createElement("div");
+  wrap.className = "csel";
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "csel-btn";
+  wrap.appendChild(btn);
+  var list = document.createElement("div");
+  list.className = "csel-list";
+  wrap.appendChild(list);
+  function closeAll(){
+    document.querySelectorAll(".csel.open").forEach(function(w){ w.classList.remove("open"); });
+  }
+  function sync(){
+    btn.disabled = sel.disabled;
+    btn.textContent = (sel.options.length && sel.selectedIndex >= 0)
+      ? sel.options[sel.selectedIndex].textContent : "";
+    list.innerHTML = "";
+    Array.prototype.forEach.call(sel.options, function(o){
+      var d = document.createElement("div");
+      d.className = "csel-opt" + (o.selected ? " sel" : "");
+      d.textContent = o.textContent;
+      d.addEventListener("click", function(){
+        sel.value = o.value;
+        sel.dispatchEvent(new Event("change", {bubbles:true}));
+        sync(); closeAll();
+      });
+      list.appendChild(d);
+    });
+  }
+  btn.addEventListener("click", function(e){
+    e.stopPropagation();
+    if(sel.disabled) return;
+    var wasOpen = wrap.classList.contains("open");
+    closeAll();
+    if(!wasOpen) wrap.classList.add("open");
+  });
+  document.addEventListener("click", function(e){
+    if(!wrap.contains(e.target)) wrap.classList.remove("open");
+  });
+  // Keep in sync when options/disabled change (async population).
+  new MutationObserver(sync).observe(sel, {childList:true, attributes:true, attributeFilter:["disabled"]});
+  sel.addEventListener("change", sync);
+  sync();
+}
+document.querySelectorAll("select").forEach(makeCustomSelect);
 
 function showStatus(html, kind) {
   statusBox.innerHTML = html;
