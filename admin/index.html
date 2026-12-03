@@ -886,40 +886,63 @@ document.getElementById("audio-file-custom").addEventListener("change", updateWo
 function readThumbFile(file) {
   return new Promise(function (resolve, reject) {
     if (!file) { resolve(null); return; }
-    if (file.type !== "image/jpeg" && file.type !== "image/png") {
-      reject("The thumbnail must be a JPEG or PNG image.");
+    // Any image the browser can decode is accepted (JPEG, PNG, WebP,
+    // ...). It is always re-encoded as JPEG, so the format never matters.
+    if (!file.type || file.type.indexOf("image/") !== 0) {
+      reject("The thumbnail must be an image file.");
       return;
     }
-    // Compress in the browser before upload: a big PNG (several MB)
-    // takes minutes on a slow connection and can time out, so the
-    // image is drawn to a canvas scaled to fit within 1280x720
-    // (aspect ratio kept — the server still crops to 16:9 and resizes
-    // to 1280x720) and re-encoded as JPEG at quality 0.85, typically
-    // 150–400 KB. The original file size is never rejected — only the
-    // compressed result is checked against the 2 MB cap.
+    // Compress in the browser before upload: a big image (several MB)
+    // takes minutes on a slow connection and can time out, so it is
+    // drawn to a canvas and re-encoded as JPEG. If the first pass is
+    // still too big, quality and size step down until it fits — the
+    // attached image is NEVER rejected for size, it is always compressed
+    // until it fits (target: under 1.5 MB, safely inside the server's
+    // 2 MB limit). The attached image always wins over the category
+    // picture.
+    const MAX_SEND_BYTES = 1536 * 1024; // 1.5 MB
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = function () {
       URL.revokeObjectURL(url);
-      const scale = Math.min(1, 1280 / img.naturalWidth,
-        720 / img.naturalHeight);
-      const w = Math.max(1, Math.round(img.naturalWidth * scale));
-      const h = Math.max(1, Math.round(img.naturalHeight * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-      canvas.toBlob(function (blob) {
-        if (!blob) { reject("Could not read the thumbnail image."); return; }
-        if (blob.size > MAX_THUMB_BYTES) {
-          reject("The thumbnail is over 2 MB — pick a smaller image.");
+      // Steps: [maxWidth, maxHeight, jpegQuality], largest first.
+      const steps = [
+        [1280, 720, 0.85], [1280, 720, 0.7], [1280, 720, 0.5],
+        [960, 540, 0.7], [960, 540, 0.5],
+        [640, 360, 0.6], [640, 360, 0.4]
+      ];
+      let stepIdx = 0;
+      let lastBlob = null;
+      function tryStep() {
+        if (stepIdx >= steps.length) {
+          // No step fit — use the smallest (last) result anyway.
+          finish(lastBlob);
           return;
         }
+        const st = steps[stepIdx++];
+        const scale = Math.min(1, st[0] / img.naturalWidth,
+          st[1] / img.naturalHeight);
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject("Could not read the thumbnail image."); return; }
+          lastBlob = blob;
+          if (blob.size <= MAX_SEND_BYTES) { finish(blob); return; }
+          tryStep();
+        }, "image/jpeg", st[2]);
+      }
+      function finish(blob) {
+        if (!blob) { reject("Could not read the thumbnail image."); return; }
         const reader = new FileReader();
         reader.onload = function () { resolve(reader.result); };
         reader.onerror = function () { reject("Could not read the thumbnail image."); };
         reader.readAsDataURL(blob);
-      }, "image/jpeg", 0.85);
+      }
+      tryStep();
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
