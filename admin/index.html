@@ -114,11 +114,13 @@
        padding:12px 4px 10px;text-align:center;min-width:0}
   .stat-num{font-size:22px;font-weight:800;color:var(--gold-bright);
        font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;overflow:hidden}
-  /* Count-up flash: when a stat number changes, it briefly pops brighter
-     and slightly larger while it counts to the new value — inside its
-     own element only, no glow outside the number. */
-  .stat-num.bump{animation:stat-bump .7s ease}
-  @keyframes stat-bump{0%{transform:scale(1.12);color:#ffe9a8}100%{transform:scale(1);color:var(--gold-bright)}}
+  /* Rolling-digit (odometer) stat numbers, like YouTube's view/subscriber
+     count: each digit is a vertical strip that scrolls up when the number
+     grows and down when it shrinks. */
+  .digit{display:inline-block;overflow:hidden;height:1.1em;line-height:1.1em;vertical-align:top}
+  .digit-strip{display:block;transition:transform .65s cubic-bezier(.33,1,.68,1);will-change:transform}
+  .digit-strip span{display:block;height:1.1em;line-height:1.1em}
+  .digit-strip.no-anim{transition:none}
   .stat-label{font-size:11px;color:var(--muted);letter-spacing:.06em;
        text-transform:uppercase;margin-top:4px;white-space:nowrap;overflow:hidden}
   @media (max-width:480px){
@@ -635,31 +637,86 @@ function fetchLive() {
 fetchLive();
 setInterval(fetchLive, STATUS_EVERY_MS);
 
-// ---- Site stats (Daily / Monthly / Lifetime / Follow) ----
-// Numbers come from GET /stats only, polled every 1 second so a new
-// view shows up almost instantly. When a number changes, it counts up (or down) to
-// the new value like a YouTube subscriber count — always landing
-// exactly on the server value, never estimated or faked. A 0 is shown
-// as 0, and a failed fetch simply keeps the last numbers.
+// ---- Rolling-digit (odometer) stat numbers ----
+// Like YouTube's view/subscriber count: each digit is a vertical strip
+// that scrolls UP when the number grows and DOWN when it shrinks.
+// Numbers always come from GET /stats; the animation only changes how
+// the real value is displayed, never the value itself.
+var ROLL_STRIP = "012345678901234567890123456789"; // 0-9 x3, room to roll either way
+var ROLL_BASE = 10; // a digit's normal position lives in the middle copy
+var ROLL_DUR = 650; // ms, matches the .digit-strip transition
+function rollDigitAt(pos) { return parseInt(ROLL_STRIP[pos], 10); }
+function makeRollStrip() {
+  var strip = document.createElement("span");
+  strip.className = "digit-strip";
+  var html = "";
+  for (var j = 0; j < ROLL_STRIP.length; j++) html += "<span>" + ROLL_STRIP[j] + "</span>";
+  strip.innerHTML = html;
+  return strip;
+}
+function setRollPos(strip, pos, animate) {
+  if (!animate) strip.classList.add("no-anim");
+  strip.style.transform = "translateY(" + (-pos * 1.1) + "em)";
+  strip._pos = pos;
+  if (!animate) { void strip.offsetWidth; strip.classList.remove("no-anim"); }
+}
+function buildStatDigits(el, numStr) {
+  el.innerHTML = "";
+  for (var i = 0; i < numStr.length; i++) {
+    var col = document.createElement("span");
+    col.className = "digit";
+    var strip = makeRollStrip();
+    col.appendChild(strip);
+    el.appendChild(col);
+    setRollPos(strip, ROLL_BASE + parseInt(numStr[i], 10), false);
+  }
+  el.setAttribute("data-val", numStr);
+}
 function setStat(id, v) {
   var el = document.getElementById(id);
   if (!el) return;
   var n = (typeof v === "number" && isFinite(v)) ? Math.max(0, Math.floor(v)) : 0;
-  var cur = parseInt(el.textContent, 10);
-  if (isNaN(cur)) cur = 0;
-  if (n === cur) return;
-  var from = cur, to = n, start = null, dur = 700;
-  function step(ts) {
-    if (start === null) start = ts;
-    var p = Math.min(1, (ts - start) / dur);
-    el.textContent = String(Math.round(from + (to - from) * p));
-    if (p < 1) requestAnimationFrame(step);
-    else el.textContent = String(to);
+  var newStr = String(n);
+  var curStr = el.getAttribute("data-val") || "";
+  if (curStr === newStr && el.children.length > 0) return;
+  if (el.children.length === 0) { buildStatDigits(el, newStr); return; }
+  var curN = parseInt(curStr, 10);
+  if (isNaN(curN)) curN = 0;
+  var increasing = n > curN;
+  var len = Math.max(curStr.length, newStr.length);
+  var oldP = curStr.padStart(len, "0");
+  var newP = newStr.padStart(len, "0");
+  el.innerHTML = "";
+  var strips = [];
+  for (var i = 0; i < len; i++) {
+    var col = document.createElement("span");
+    col.className = "digit";
+    var strip = makeRollStrip();
+    col.appendChild(strip);
+    el.appendChild(col);
+    setRollPos(strip, ROLL_BASE + parseInt(oldP[i], 10), false);
+    strips.push(strip);
   }
-  requestAnimationFrame(step);
-  el.classList.remove("bump");
-  void el.offsetWidth;
-  el.classList.add("bump");
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      for (var i = 0; i < len; i++) {
+        var a = parseInt(oldP[i], 10), b = parseInt(newP[i], 10);
+        if (a === b) continue;
+        var cur = strips[i]._pos, target = cur;
+        if (increasing) {
+          for (var p = cur + 1; p < ROLL_STRIP.length; p++) {
+            if (rollDigitAt(p) === b) { target = p; break; }
+          }
+        } else {
+          for (var p = cur - 1; p >= 0; p--) {
+            if (rollDigitAt(p) === b) { target = p; break; }
+          }
+        }
+        setRollPos(strips[i], target, true);
+      }
+    });
+  });
+  setTimeout(function () { buildStatDigits(el, newStr); }, ROLL_DUR + 80);
 }
 function fetchStats() {
   if (document.hidden) return; // tab not visible — don't burn Worker requests
