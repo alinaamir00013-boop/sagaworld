@@ -448,6 +448,7 @@ const DELETE_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete";
 const DELETE_CATEGORY_URL = "https://sagaworld-push.blovedapp100.workers.dev/delete-category";
 const CATEGORIES_URL = "https://sagaworld-push.blovedapp100.workers.dev/categories";
 const STATUS_EVERY_MS = 20000; // 20s — live status poll
+const STATS_EVERY_MS = 1000; // 1s — stat boxes update live, like YouTube
 const SITE_URL = "https://sagaworld.pages.dev";
 const STORIES_URL = "stories.json"; // same-origin list of {slug, title, category}
 const POLL_EVERY_MS = 60000;   // 60s
@@ -635,8 +636,8 @@ fetchLive();
 setInterval(fetchLive, STATUS_EVERY_MS);
 
 // ---- Site stats (Daily / Monthly / Lifetime / Follow) ----
-// Numbers come from GET /stats only, on the same 20s cadence as the
-// Live status poll. When a number changes, it counts up (or down) to
+// Numbers come from GET /stats only, polled every 1 second so a new
+// view shows up almost instantly. When a number changes, it counts up (or down) to
 // the new value like a YouTube subscriber count — always landing
 // exactly on the server value, never estimated or faked. A 0 is shown
 // as 0, and a failed fetch simply keeps the last numbers.
@@ -661,6 +662,7 @@ function setStat(id, v) {
   el.classList.add("bump");
 }
 function fetchStats() {
+  if (document.hidden) return; // tab not visible — don't burn Worker requests
   fetch(STATS_URL, { cache: "no-store" })
     .then(function (resp) { return resp.json(); })
     .then(function (data) {
@@ -674,7 +676,10 @@ function fetchStats() {
     .catch(function () { /* keep the last numbers; retry on the next poll */ });
 }
 fetchStats();
-setInterval(fetchStats, STATUS_EVERY_MS);
+setInterval(fetchStats, STATS_EVERY_MS);
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) fetchStats();
+});
 
 function isHttpUrl(url) {
   try {
