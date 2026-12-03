@@ -523,6 +523,31 @@ const MAX_AUDIO_RAW_BYTES = 25000000; // 25,000,000 bytes — raw-binary upload 
 const AUDIO_UPLOAD_URL = "https://sagaworld-push.blovedapp100.workers.dev/audio-upload";
 const AUDIO_EXTS = ["mp3", "m4a", "wav", "ogg", "webm", "flac"];
 
+// ---- Slow-network fix (mobile data): render last-known numbers instantly
+// On WiFi the /stats + /status calls return in ~100ms, but on mobile data
+// each HTTPS round-trip costs 1-3s, so the panel sat on "Loading live
+// status…" and 0s for seconds. Fix: cache the last good response in
+// localStorage and paint it immediately on load; the fresh fetch then
+// replaces it when it arrives. A fetch that hangs on flaky data is
+// aborted after 8s and retried on the next poll instead of hanging the UI.
+const FETCH_TIMEOUT_MS = 8000;
+function loadCached(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+function saveCached(key, data) {
+  try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* private mode — ignore */ }
+}
+function fetchWithTimeout(url, opts) {
+  const ctrl = new AbortController();
+  const t = setTimeout(function () { ctrl.abort(); }, FETCH_TIMEOUT_MS);
+  const p = fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
+  p.then(function () { clearTimeout(t); }, function () { clearTimeout(t); });
+  return p;
+}
+
 const CATEGORIES = ["Adventure Stories",
   "Animal Stories", "Cheating Stories", "Crime Stories",
   "Entitled People Stories", "Family Betrayal", "Fantasy Stories",
@@ -743,14 +768,19 @@ setInterval(function () {
   });
 }, 1000);
 function fetchLive() {
-  fetch(STATUS_URL + "?secret=" + encodeURIComponent(PUBLISH_SECRET),
+  fetchWithTimeout(STATUS_URL + "?secret=" + encodeURIComponent(PUBLISH_SECRET),
     { cache: "no-store" })
     .then(function (resp) { return resp.json(); })
     .then(function (data) {
-      if (data && data.ok) { liveData = data; renderLive(); }
+      if (data && data.ok) { liveData = data; saveCached("saga_status_cache", data); renderLive(); }
     })
     .catch(function () { /* keep the last data; retry on the next poll */ });
 }
+// Paint last-known status instantly (slow-network fix) — fresh data replaces it.
+(function () {
+  const cached = loadCached("saga_status_cache");
+  if (cached && cached.ok) { liveData = cached; renderLive(); }
+})();
 fetchLive();
 setInterval(fetchLive, STATUS_EVERY_MS);
 
@@ -841,20 +871,26 @@ function setEarnings(v) {
   var n = (typeof v === "number" && isFinite(v)) ? Math.max(0, v) : 0;
   el.textContent = "$" + n.toFixed(2);
 }
+function renderStats(data) {
+  if (!data || !data.ok) return;
+  setStat("stat-daily", data.daily);
+  setStat("stat-monthly", data.monthly);
+  setStat("stat-follow", data.followers);
+  setStat("stat-live", data.live);
+  setEarnings(data.earnings ? data.earnings.month_revenue : 0);
+}
 function fetchStats() {
   if (document.hidden) return; // tab not visible — don't burn Worker requests
-  fetch(STATS_URL, { cache: "no-store" })
+  fetchWithTimeout(STATS_URL, { cache: "no-store" })
     .then(function (resp) { return resp.json(); })
     .then(function (data) {
-      if (!data || !data.ok) return;
-      setStat("stat-daily", data.daily);
-      setStat("stat-monthly", data.monthly);
-      setStat("stat-follow", data.followers);
-      setStat("stat-live", data.live);
-      setEarnings(data.earnings ? data.earnings.month_revenue : 0);
+      if (data && data.ok) saveCached("saga_stats_cache", data);
+      renderStats(data);
     })
     .catch(function () { /* keep the last numbers; retry on the next poll */ });
 }
+// Paint last-known numbers instantly (slow-network fix) — fresh data replaces them.
+renderStats(loadCached("saga_stats_cache"));
 fetchStats();
 setInterval(fetchStats, STATS_EVERY_MS);
 document.addEventListener("visibilitychange", function () {
