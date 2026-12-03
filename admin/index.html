@@ -432,7 +432,6 @@
     <button type="button" class="danger-btn" id="delete-story-btn">Delete post</button>
     <div class="confirm-box" id="confirm-delete-story">
       <p><b id="confirm-delete-story-title"></b></p>
-      <p class="warn">This will permanently delete this post from the site. This cannot be undone.</p>
       <button type="button" class="danger-btn" id="confirm-delete-story-yes">Yes, delete permanently</button>
       <button type="button" class="cancel-btn" id="confirm-delete-story-cancel">Cancel</button>
     </div>
@@ -447,7 +446,6 @@
     </div>
     <div class="confirm-box" id="confirm-delete-category">
       <p><b id="confirm-delete-category-name"></b></p>
-      <p class="warn">Deleting this category will permanently delete the category and ALL posts in it. This cannot be undone.</p>
       <button type="button" class="danger-btn" id="confirm-delete-category-yes">Yes, delete permanently</button>
       <button type="button" class="cancel-btn" id="confirm-delete-category-cancel">Cancel</button>
     </div>
@@ -460,7 +458,6 @@
     <button type="button" class="danger-btn" id="purge-records-btn">Delete all server records</button>
     <div class="confirm-box" id="confirm-purge-records">
       <p><b>Delete all server records?</b></p>
-      <p class="warn">This only clears the server's queue and status records. Your live stories stay exactly as they are. This cannot be undone.</p>
       <button type="button" class="danger-btn" id="confirm-purge-records-yes">Yes, delete server records</button>
       <button type="button" class="cancel-btn" id="confirm-purge-records-cancel">Cancel</button>
     </div>
@@ -936,7 +933,7 @@ function pollLive(slug) {
   }, POLL_EVERY_MS);
 }
 
-function postPublish(body, btn) {
+function postPublish(body, btn, onQueued) {
   btn.disabled = true;
   const oldLabel = btn.textContent;
   btn.textContent = "Sending…";
@@ -952,10 +949,12 @@ function postPublish(body, btn) {
     btn.disabled = false;
     btn.textContent = oldLabel;
     if (data && data.ok && data.slug) {
+      if (typeof onQueued === "function") onQueued();
       pollLive(data.slug);
     } else if (out.status === 409 || (data && data.error === "already queued")) {
       // Not a failure: the story is already in the queue (e.g. submitted
       // twice). Say so plainly instead of sounding like something is wrong.
+      if (typeof onQueued === "function") onQueued();
       showStatus("This story is already queued — it will publish soon. " +
         "No need to submit it again.", "");
     } else {
@@ -1038,6 +1037,61 @@ document.getElementById("audio-file-custom").addEventListener("change", updateWo
     const f = input.files && input.files[0];
     label.textContent = f ? ("Selected: " + f.name) : "";
   });
+});
+
+// ---- Custom story: a finished audio upload + the form draft survive
+// a page refresh. The Worker keeps an uploaded audio file for 1 hour,
+// so a saved upload id is only reused while it is still valid.
+var savedAudioUpload = null;
+var AUDIO_CACHE_KEY = "saga_audio_upload";
+var DRAFT_CACHE_KEY = "saga_custom_draft";
+(function restoreCustomState() {
+  var saved = loadCached(AUDIO_CACHE_KEY);
+  if (saved && saved.uploadId && saved.name && Date.now() - (saved.at || 0) < 3600000) {
+    savedAudioUpload = saved;
+    var audioLabel = document.getElementById("audio-name-custom");
+    if (audioLabel) audioLabel.textContent = "Audio uploaded: " + saved.name + " — ready to publish";
+  } else if (saved) {
+    try { localStorage.removeItem(AUDIO_CACHE_KEY); } catch (e) {}
+  }
+  var draft = loadCached(DRAFT_CACHE_KEY);
+  if (draft) {
+    if (draft.title) document.getElementById("title-custom").value = draft.title;
+    if (draft.category) document.getElementById("category-custom").value = draft.category;
+    if (draft.text) storyText.value = draft.text;
+    updateWordCount();
+  }
+})();
+// Save the draft as the user types, so a refresh never loses the story.
+var draftSaveTimer = null;
+function saveCustomDraft() {
+  clearTimeout(draftSaveTimer);
+  draftSaveTimer = setTimeout(function () {
+    saveCached(DRAFT_CACHE_KEY, {
+      title: document.getElementById("title-custom").value,
+      category: document.getElementById("category-custom").value,
+      text: storyText.value,
+      at: Date.now()
+    });
+  }, 500);
+}
+document.getElementById("title-custom").addEventListener("input", saveCustomDraft);
+storyText.addEventListener("input", saveCustomDraft);
+// A queued story clears its saved audio + draft, so the next story
+// starts clean.
+function clearCustomSaved() {
+  savedAudioUpload = null;
+  try {
+    localStorage.removeItem(AUDIO_CACHE_KEY);
+    localStorage.removeItem(DRAFT_CACHE_KEY);
+  } catch (e) {}
+}
+// A newly chosen audio file replaces any saved upload.
+document.getElementById("audio-file-custom").addEventListener("change", function () {
+  if (this.files && this.files[0]) {
+    savedAudioUpload = null;
+    try { localStorage.removeItem(AUDIO_CACHE_KEY); } catch (e) {}
+  }
 });
 
 function readThumbFile(file) {
@@ -1137,6 +1191,11 @@ function readAudioFile(file) {
       return;
     }
     const reader = new FileReader();
+    reader.onprogress = function (ev) {
+      if (!ev.lengthComputable) return;
+      var pct = Math.min(100, Math.round(ev.loaded * 100 / ev.total));
+      showStatus("Reading audio… " + pct + "%", "");
+    };
     reader.onload = function () { resolve({ dataUrl: reader.result, name: name }); };
     reader.onerror = function () { reject("Could not read the audio file."); };
     reader.readAsDataURL(file);
@@ -1146,25 +1205,36 @@ function readAudioFile(file) {
 // Large audio (over 15 MB, up to 25 MB): upload the raw file in one go
 // (no base64 — base64 would inflate it past KV's 25 MB value cap).
 // The Worker stores it and returns an upload id for the /publish call.
-function uploadAudioRaw(file) {
-  showStatus("Uploading audio…", "");
-  return fetch(AUDIO_UPLOAD_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": file.type || "application/octet-stream",
-      "X-Audio-Name": file.name,
-      "X-Publish-Secret": PUBLISH_SECRET
-    },
-    body: file
-  }).then(function (resp) { return resp.json(); }).then(function (data) {
-    if (!data || !data.ok || !data.upload_id) {
-      throw "Audio upload failed: " +
-        ((data && data.error) || "the server rejected the file.");
-    }
-    return { uploadId: data.upload_id };
-  }).catch(function (e) {
-    if (typeof e === "string") throw e;
-    throw "Could not upload the audio — check your connection and try again.";
+// Uses XMLHttpRequest (not fetch) so the upload shows a LIVE progress
+// percentage — fetch cannot report upload progress.
+function uploadAudioRaw(file, onProgress) {
+  showStatus("Uploading audio… 0%", "");
+  return new Promise(function (resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", AUDIO_UPLOAD_URL, true);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.setRequestHeader("X-Audio-Name", file.name);
+    xhr.setRequestHeader("X-Publish-Secret", PUBLISH_SECRET);
+    xhr.upload.onprogress = function (ev) {
+      if (!ev.lengthComputable) return;
+      var pct = Math.min(100, Math.round(ev.loaded * 100 / ev.total));
+      showStatus("Uploading audio… " + pct + "%", "");
+      if (typeof onProgress === "function") onProgress(pct);
+    };
+    xhr.onload = function () {
+      var data = null;
+      try { data = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok && data.upload_id) {
+        resolve({ uploadId: data.upload_id });
+      } else {
+        reject("Audio upload failed: " +
+          ((data && data.error) || "the server rejected the file."));
+      }
+    };
+    xhr.onerror = function () {
+      reject("Could not upload the audio — check your connection and try again.");
+    };
+    xhr.send(file);
   });
 }
 
@@ -1181,7 +1251,11 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
   }
   const n = countWords(text);
   const audioFile = document.getElementById("audio-file-custom").files[0];
-  if (!audioFile && n < MIN_CUSTOM_WORDS) {
+  // A refresh after a finished upload keeps the audio: reuse the saved
+  // upload id when no new file was chosen (valid for 1 hour).
+  const useSavedAudio = !audioFile && savedAudioUpload &&
+    Date.now() - (savedAudioUpload.at || 0) < 3600000;
+  if (!audioFile && !useSavedAudio && n < MIN_CUSTOM_WORDS) {
     showStatus("Your story is only " + n + " words — it needs at least " +
       MIN_CUSTOM_WORDS + " words to go live, or attach the narration audio instead.", "err");
     return;
@@ -1212,11 +1286,16 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
     if (audio && audio.raw) {
       // Large audio: upload the raw file first, then queue the story
       // with the upload id (the server keeps the file).
-      btn.textContent = "Uploading audio…";
-      uploadAudioRaw(audio.file).then(function (up) {
+      btn.textContent = "Uploading audio… 0%";
+      uploadAudioRaw(audio.file, function (pct) {
+        btn.textContent = "Uploading audio… " + pct + "%";
+      }).then(function (up) {
         body.audio_upload_id = up.uploadId;
         body.audio_name = audio.name;
-        postPublish(body, btn);
+        // Remember the upload so a refresh does not lose it.
+        savedAudioUpload = { uploadId: up.uploadId, name: audio.name, at: Date.now() };
+        saveCached(AUDIO_CACHE_KEY, savedAudioUpload);
+        postPublish(body, btn, clearCustomSaved);
       }).catch(function (msg) {
         btn.disabled = false;
         btn.textContent = "Publish story";
@@ -1224,13 +1303,17 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
       });
       return;
     }
+    if (useSavedAudio) {
+      body.audio_upload_id = savedAudioUpload.uploadId;
+      body.audio_name = savedAudioUpload.name;
+    }
     if (audio) {
       body.audio_base64 = audio.dataUrl;
       body.audio_name = audio.name;
     }
     btn.disabled = false;
     btn.textContent = "Publish story";
-    postPublish(body, btn);
+    postPublish(body, btn, clearCustomSaved);
   }).catch(function (msg) {
     btn.disabled = false;
     btn.textContent = "Publish story";
