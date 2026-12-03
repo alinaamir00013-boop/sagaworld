@@ -835,7 +835,7 @@ function fetchStats() {
       setStat("stat-monthly", data.monthly);
       setStat("stat-follow", data.followers);
       setStat("stat-live", data.live);
-      setEarnings(data.earnings ? data.earnings.today_revenue : 0);
+      setEarnings(data.earnings ? data.earnings.month_revenue : 0);
     })
     .catch(function () { /* keep the last numbers; retry on the next poll */ });
 }
