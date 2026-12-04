@@ -2,6 +2,22 @@
 (function () {
   "use strict";
 
+  /* Popunder-safe story links: the popunder ad eats the first tap on a
+     story link (it opens the ad tab and the story never loads, so the
+     user must tap twice). Force the navigation ourselves so one tap
+     always opens the story — the ad still opens in its own tab. */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var a = (t && t.closest) ? t.closest("a") : null;
+    if (!a || !a.href || a.target === "_blank") return;
+    var u;
+    try { u = new URL(a.href, location.href); } catch (err) { return; }
+    if (u.origin !== location.origin) return;
+    if (u.pathname.indexOf("/stories/") !== 0) return;
+    if (u.pathname.slice(-5) !== ".html") return;
+    window.location.href = u.href;
+  }, true);
+
   /* Reveal-on-scroll animations (progressive enhancement) */
   document.documentElement.classList.add("js");
   var revealEls = document.querySelectorAll(".reveal");
