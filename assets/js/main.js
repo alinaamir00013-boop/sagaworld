@@ -227,6 +227,37 @@
     });
   }
 
+  /* Screen Wake Lock (user order 2026-12-04): keep the phone screen awake
+     while a story's audio is playing, so the screen never turns off
+     mid-story. Uses the Screen Wake Lock API (Chrome/Edge/Samsung
+     Internet on Android, Safari 16.4+ on iOS); browsers without it
+     simply skip it and the audio still plays. The lock is requested
+     from the play event (a user gesture), released on pause/end, and
+     re-requested when the tab becomes visible again while playing
+     (the system drops the lock whenever the page is hidden). */
+  if (storyAudio && "wakeLock" in navigator) {
+    var wakeSentinel = null;
+    function wakeAcquire() {
+      if (wakeSentinel || storyAudio.paused || storyAudio.ended) return;
+      navigator.wakeLock.request("screen").then(function (s) {
+        wakeSentinel = s;
+        s.addEventListener("release", function () { wakeSentinel = null; });
+      }).catch(function () { /* unsupported or not allowed — audio still plays */ });
+    }
+    function wakeRelease() {
+      if (wakeSentinel) {
+        wakeSentinel.release().catch(function () {});
+        wakeSentinel = null;
+      }
+    }
+    storyAudio.addEventListener("play", wakeAcquire);
+    storyAudio.addEventListener("pause", wakeRelease);
+    storyAudio.addEventListener("ended", wakeRelease);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") wakeAcquire();
+    });
+  }
+
   /* Premium custom player (v9.2, user order 2026-12-01): custom controls
      for #story-audio — play/pause, +/-15s skip, seek bar with buffered
      display, speed cycle, sleep timer, mute. Gold-on-dark, matching the
