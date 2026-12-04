@@ -2,20 +2,33 @@
 (function () {
   "use strict";
 
-  /* Popunder-safe story links: the popunder ad eats the first tap on a
-     story link (it opens the ad tab and the story never loads, so the
-     user must tap twice). Force the navigation ourselves so one tap
-     always opens the story — the ad still opens in its own tab. */
+  /* Popunder-safe story links: the popunder ad opens on the first tap
+     (that is how it works — the ad tab opens and the story does not
+     load yet). After that first tap, a SINGLE tap on a story must open
+     it — without this, the user has to double-tap. So: remember that a
+     tap already happened (session-wide), and from the second tap on,
+     force the story navigation ourselves. The ad still opens per the
+     popunder's own schedule. */
+  var popFired = false;
+  try { popFired = sessionStorage.getItem("saga_pop_fired") === "1"; } catch (e) {}
   document.addEventListener("click", function (e) {
-    var t = e.target;
-    var a = (t && t.closest) ? t.closest("a") : null;
-    if (!a || !a.href || a.target === "_blank") return;
-    var u;
-    try { u = new URL(a.href, location.href); } catch (err) { return; }
-    if (u.origin !== location.origin) return;
-    if (u.pathname.indexOf("/stories/") !== 0) return;
-    if (u.pathname.slice(-5) !== ".html") return;
-    window.location.href = u.href;
+    if (popFired) {
+      var t = e.target;
+      var a = (t && t.closest) ? t.closest("a") : null;
+      if (a && a.href && a.target !== "_blank") {
+        var u = null;
+        try { u = new URL(a.href, location.href); } catch (err) {}
+        if (u && u.origin === location.origin &&
+            u.pathname.indexOf("/stories/") === 0 &&
+            u.pathname.slice(-5) === ".html") {
+          window.location.href = u.href;
+        }
+      }
+    }
+    setTimeout(function () {
+      popFired = true;
+      try { sessionStorage.setItem("saga_pop_fired", "1"); } catch (err) {}
+    }, 0);
   }, true);
 
   /* Reveal-on-scroll animations (progressive enhancement) */
