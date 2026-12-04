@@ -149,7 +149,8 @@
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .live{grid-column:2;grid-row:1}
     .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-    .admin-grid #section-delete-category{grid-column:1 / -1}
+    .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
+    .admin-grid #section-purge-records{grid-column:1 / -1;grid-row:2}
   }
   /* PC layout (>1024px) — premium dashboard: wider shell, big stat cards
      with a standout Earnings box, sticky Live-status sidebar, gold-edged
@@ -174,6 +175,10 @@
     .admin-grid::before{content:"Manage your site";grid-column:1 / -1;
       font-size:22px;font-weight:800;color:var(--gold-bright);letter-spacing:.02em;
       padding-top:26px;border-top:1px solid var(--line)}
+    .admin-grid #section-new-category{grid-column:1;grid-row:2}
+    .admin-grid #section-delete-post{grid-column:2;grid-row:2}
+    .admin-grid #section-purge-records{grid-column:3;grid-row:2}
+    .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
     .admin-section{margin-top:0;padding:26px;border-top:2px solid var(--gold)}
     .admin-section h2{font-size:19px}
     .howto{max-width:820px}
