@@ -14,7 +14,7 @@
         --gold:#c9a227;--gold-bright:#f5e6b8;--gold-dim:#a89a6d;
         --text:#f2ede6;--muted:#b3a99c;--danger-soft:#ff9a9e}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;
+  body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
        line-height:1.55;border-top:2px solid var(--gold)}
   .wrap{max-width:640px;margin:0 auto;padding:30px 20px 64px}
@@ -120,7 +120,7 @@
      count: each digit is a vertical strip that scrolls up when the number
      grows and down when it shrinks. */
   .digit{display:inline-block;overflow:hidden;height:1.1em;line-height:1.1em;vertical-align:top}
-  .digit-strip{display:block;transition:transform .65s cubic-bezier(.33,1,.68,1);will-change:transform}
+  .digit-strip{display:block;transition:transform .65s cubic-bezier(.33,1,.68,1)}
   .digit-strip span{display:block;height:1.1em;line-height:1.1em}
   .digit-strip.no-anim{transition:none}
   .stat-label{font-size:11px;color:var(--muted);letter-spacing:.06em;
