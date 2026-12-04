@@ -784,10 +784,9 @@
 
 /* Ad auto-refresh (user 2026-12-04): banner ads reload with a fresh ad
    every 60s while the tab is visible, like AdSense — more impressions per
-   visit on long story pages. ALL slots on the page refresh together
-   (grouped by ad unit so same-format ads swap in sync). Slots are
-   reloaded group by group so the global atOptions is never
-   overwritten mid-load. */
+   visit on long story pages. ALL slots on the page refresh (not only the
+   ones in view). Slots reload ONE AT A TIME so each ad renders correctly
+   (loading several at once made most of them vanish). */
 (function(){
   function reloadSlot(el, key, w, h, done){
     if(!key||!w||!h){if(done)done();return;}
@@ -807,28 +806,11 @@
   function refreshOnce(){
     if(document.visibilityState!=="visible")return;
     var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
-    var groups={};
-    for(var i=0;i<all.length;i++){
-      var k=all[i].getAttribute("data-ad-key");
-      if(!groups[k])groups[k]=[];
-      groups[k].push(all[i]);
-    }
-    var keys=Object.keys(groups);
-    var gi=0;
-    (function nextGroup(){
-      if(gi>=keys.length)return;
-      var k=keys[gi++];
-      var slots=groups[k];
-      var w=slots[0].getAttribute("data-ad-w");
-      var h=slots[0].getAttribute("data-ad-h");
-      var pending=slots.length;
-      var advanced=false;
-      function adv(){if(!advanced){advanced=true;nextGroup();}}
-      function oneDone(){pending--;if(pending<=0)adv();}
-      for(var j=0;j<slots.length;j++){
-        reloadSlot(slots[j], k, w, h, oneDone);
-      }
-      setTimeout(adv, 5000);
+    var idx=0;
+    (function next(){
+      if(idx>=all.length)return;
+      var el=all[idx++];
+      reloadSlot(el, el.getAttribute("data-ad-key"), el.getAttribute("data-ad-w"), el.getAttribute("data-ad-h"), next);
     })();
   }
   setInterval(refreshOnce, 60000);
