@@ -791,6 +791,10 @@
   function reloadSlot(el, key, w, h, done){
     if(!key){if(done)done();return;}
     var fmt=el.getAttribute("data-ad-format");
+    // Lock the slot's current height so the page doesn't jump while the ad
+    // reloads (prevents the scroll jolt while reading with audio on).
+    var curH=el.offsetHeight;
+    if(curH>0){el.style.minHeight=curH+"px";}
     el.innerHTML="";
     if(fmt==="native"){
       var s=document.createElement("script");
