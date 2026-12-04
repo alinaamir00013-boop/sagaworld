@@ -120,6 +120,7 @@
      count: each digit is a vertical strip that scrolls up when the number
      grows and down when it shrinks. */
   .digit{display:inline-block;overflow:hidden;height:1.1em;line-height:1.1em;vertical-align:top}
+  .digit-static{display:inline-block;height:1.1em;line-height:1.1em;vertical-align:top}
   .digit-strip{display:block;transition:transform .65s cubic-bezier(.33,1,.68,1)}
   .digit-strip span{display:block;height:1.1em;line-height:1.1em}
   .digit-strip.no-anim{transition:none}
@@ -870,11 +871,89 @@ function setStat(id, v) {
   });
   setTimeout(function () { buildStatDigits(el, newStr); }, ROLL_DUR + 80);
 }
+function buildEarningsDigits(el, dispStr) {
+  el.innerHTML = "";
+  for (var i = 0; i < dispStr.length; i++) {
+    var ch = dispStr[i];
+    var col = document.createElement("span");
+    if (ch >= "0" && ch <= "9") {
+      col.className = "digit";
+      var strip = makeRollStrip();
+      col.appendChild(strip);
+      el.appendChild(col);
+      setRollPos(strip, ROLL_BASE + parseInt(ch, 10), false);
+    } else {
+      // "$" and "." are static — only the digits roll.
+      col.className = "digit-static";
+      col.textContent = ch;
+      el.appendChild(col);
+    }
+  }
+  el.setAttribute("data-val", dispStr);
+}
 function setEarnings(v) {
   var el = document.getElementById("stat-earnings");
   if (!el) return;
   var n = (typeof v === "number" && isFinite(v)) ? Math.max(0, v) : 0;
-  el.textContent = "$" + n.toFixed(2);
+  // Roll in whole cents so the decimal amount behaves like an integer.
+  var cents = Math.round(n * 100);
+  var newDigits = String(Math.floor(cents / 100)) + (cents % 100 < 10 ? "0" : "") + String(cents % 100);
+  var curStr = el.getAttribute("data-val") || "";
+  var curDigits = "";
+  if (curStr) {
+    var parts = curStr.slice(1).split(".");
+    curDigits = parts[0] + (parts[1] || "00");
+  }
+  var len = Math.max(curDigits.length, newDigits.length);
+  var oldP = curDigits ? curDigits.padStart(len, "0") : newDigits.padStart(len, "0");
+  var newP = newDigits.padStart(len, "0");
+  var oldDisp = "$" + oldP.slice(0, len - 2) + "." + oldP.slice(len - 2);
+  var newDisp = "$" + newP.slice(0, len - 2) + "." + newP.slice(len - 2);
+  if (curStr === newDisp && el.children.length > 0) return;
+  if (el.children.length === 0) { buildEarningsDigits(el, newDisp); return; }
+  var curCents = curDigits ? parseInt(curDigits, 10) : 0;
+  var increasing = cents > curCents;
+  el.innerHTML = "";
+  var cols = [];
+  for (var i = 0; i < oldDisp.length; i++) {
+    var ch = oldDisp[i];
+    var col = document.createElement("span");
+    if (ch >= "0" && ch <= "9") {
+      col.className = "digit";
+      var strip = makeRollStrip();
+      col.appendChild(strip);
+      el.appendChild(col);
+      setRollPos(strip, ROLL_BASE + parseInt(ch, 10), false);
+      cols.push({ strip: strip, digit: true, idx: i });
+    } else {
+      col.className = "digit-static";
+      col.textContent = ch;
+      el.appendChild(col);
+      cols.push({ strip: null, digit: false, idx: i });
+    }
+  }
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      for (var k = 0; k < cols.length; k++) {
+        if (!cols[k].digit) continue;
+        var j = cols[k].idx;
+        var a = parseInt(oldDisp[j], 10), b = parseInt(newDisp[j], 10);
+        if (a === b) continue;
+        var cur = cols[k].strip._pos, target = cur;
+        if (increasing) {
+          for (var p = cur + 1; p < ROLL_STRIP.length; p++) {
+            if (rollDigitAt(p) === b) { target = p; break; }
+          }
+        } else {
+          for (var p = cur - 1; p >= 0; p--) {
+            if (rollDigitAt(p) === b) { target = p; break; }
+          }
+        }
+        setRollPos(cols[k].strip, target, true);
+      }
+    });
+  });
+  setTimeout(function () { buildEarningsDigits(el, newDisp); }, ROLL_DUR + 80);
 }
 function renderStats(data) {
   if (!data || !data.ok) return;
