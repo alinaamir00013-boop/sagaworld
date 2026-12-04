@@ -346,7 +346,7 @@
         YouTube, TikTok, Instagram, Facebook, Reels, X,
         or any other platform)</span></label>
       <input type="url" id="social-url" name="url" required
-             placeholder="https://www.youtube.com/watch?v=AbC123XyZ09 or https://www.tiktok.com/@storyteller/video/7123456789012345678"
+             placeholder="Paste your video link here"
              autocomplete="off">
 
       <label for="category-social">Category</label>
@@ -355,7 +355,7 @@
       <label for="title-social">Story title <span class="hint">(optional — leave blank
         to use the video&rsquo;s own title)</span></label>
       <input type="text" id="title-social" name="title" autocomplete="off"
-             placeholder="e.g. My boss cancelled my promotion in front of everyone">
+             placeholder="Write your story title here">
 
       <label for="thumb-file-social">Thumbnail image <span class="hint">(optional — attach
         your own, JPEG or PNG, any size; without one the video&rsquo;s thumbnail is used)</span></label>
@@ -383,14 +383,14 @@
     <form id="form-custom">
       <label for="title-custom">Story title</label>
       <input type="text" id="title-custom" name="title" required autocomplete="off"
-             placeholder="e.g. My boss cancelled my promotion in front of everyone">
+             placeholder="Write your story title here">
 
       <label for="category-custom">Category</label>
       <select id="category-custom" class="cat-select" name="category" required></select>
 
       <label for="story-text">Your story</label>
       <textarea id="story-text" name="story_text"
-        placeholder="My name is Sarah, and this is the story of how my own brother tried to take everything from me. It all started on a Tuesday morning when my phone rang..."></textarea>
+        placeholder="Write your full story here — a beginning, a middle, and a satisfying end."></textarea>
       <div class="wordcount" id="word-count">0 words — at least 300 needed</div>
       <div class="wordcount">If you attach an audio file, you can leave the story empty — the site will write it from the audio.</div>
 
@@ -418,11 +418,11 @@
     <form id="form-category">
       <label for="cat-name">Category name</label>
       <input type="text" id="cat-name" name="name" required autocomplete="off"
-             placeholder="e.g. Revenge Stories">
+             placeholder="New category name">
 
       <label for="cat-desc">Description <span class="hint">(optional)</span></label>
       <textarea id="cat-desc" name="description" rows="3"
-        placeholder="Stories of revenge, betrayal, and justice served."></textarea>
+        placeholder="What kind of stories will this category hold?"></textarea>
 
       <label for="cat-image">Category image <span class="hint">(optional — JPEG or PNG,
         any size)</span></label>
@@ -560,14 +560,9 @@ function fetchWithTimeout(url, opts) {
   return p;
 }
 
-const CATEGORIES = ["Adventure Stories",
-  "Animal Stories", "Cheating Stories", "Crime Stories",
-  "Entitled People Stories", "Family Betrayal", "Fantasy Stories",
-  "Funny Stories", "HOA Stories", "Hidden Wealth", "Horror Stories",
-  "Inspirational Stories", "Judge Stories", "Justice Served",
-  "Karma Stories", "Love Stories", "Moral Stories", "Mystery Stories",
-  "Native American's", "18+ Stories", "Reddit Stories", "Revenge Stories", "Sad Stories",
-  "Spanish Stories", "Workplace Stories"];
+const CATEGORIES = ["18+ Stories",
+  "HOA Stories", "Judge Stories", "Native American's",
+  "Revenge Stories", "Spanish Stories"];
 
 const statusBox = document.getElementById("status");
 
