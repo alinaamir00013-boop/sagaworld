@@ -1108,69 +1108,18 @@ function readThumbFile(file) {
   return new Promise(function (resolve, reject) {
     if (!file) { resolve(null); return; }
     // Any image the browser can decode is accepted (JPEG, PNG, WebP,
-    // ...). It is always re-encoded as JPEG, so the format never matters.
+    // ...). The ORIGINAL file is sent as-is — no compression, no
+    // resize, no quality loss (user rule 2026-12-04: no compression
+    // system). The server accepts up to ~15 MB of base64. The attached
+    // image always wins over the category picture.
     if (!file.type || file.type.indexOf("image/") !== 0) {
       reject("The thumbnail must be an image file.");
       return;
     }
-    // Compress in the browser before upload: a big image (several MB)
-    // takes minutes on a slow connection and can time out, so it is
-    // drawn to a canvas and re-encoded as JPEG. If the first pass is
-    // still too big, quality and size step down until it fits — the
-    // attached image is NEVER rejected for size, it is always compressed
-    // until it fits (target: under 5 MB; the server accepts up to ~15 MB
-    // of base64, so there is effectively no thumbnail size limit — user
-    // rule 2026-12-04). The attached image always wins over the category
-    // picture.
-    const MAX_SEND_BYTES = 5 * 1024 * 1024; // 5 MB
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = function () {
-      URL.revokeObjectURL(url);
-      // Steps: [maxWidth, maxHeight, jpegQuality], largest first.
-      const steps = [
-        [1280, 720, 0.85], [1280, 720, 0.7], [1280, 720, 0.5],
-        [960, 540, 0.7], [960, 540, 0.5],
-        [640, 360, 0.6], [640, 360, 0.4]
-      ];
-      let stepIdx = 0;
-      let lastBlob = null;
-      function tryStep() {
-        if (stepIdx >= steps.length) {
-          // No step fit — use the smallest (last) result anyway.
-          finish(lastBlob);
-          return;
-        }
-        const st = steps[stepIdx++];
-        const scale = Math.min(1, st[0] / img.naturalWidth,
-          st[1] / img.naturalHeight);
-        const w = Math.max(1, Math.round(img.naturalWidth * scale));
-        const h = Math.max(1, Math.round(img.naturalHeight * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        canvas.toBlob(function (blob) {
-          if (!blob) { reject("Could not read the thumbnail image."); return; }
-          lastBlob = blob;
-          if (blob.size <= MAX_SEND_BYTES) { finish(blob); return; }
-          tryStep();
-        }, "image/jpeg", st[2]);
-      }
-      function finish(blob) {
-        if (!blob) { reject("Could not read the thumbnail image."); return; }
-        const reader = new FileReader();
-        reader.onload = function () { resolve(reader.result); };
-        reader.onerror = function () { reject("Could not read the thumbnail image."); };
-        reader.readAsDataURL(blob);
-      }
-      tryStep();
-    };
-    img.onerror = function () {
-      URL.revokeObjectURL(url);
-      reject("Could not read the thumbnail image.");
-    };
-    img.src = url;
+    const reader = new FileReader();
+    reader.onload = function () { resolve(reader.result); };
+    reader.onerror = function () { reject("Could not read the thumbnail image."); };
+    reader.readAsDataURL(file);
   });
 }
 
