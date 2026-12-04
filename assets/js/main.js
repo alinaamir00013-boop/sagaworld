@@ -783,10 +783,10 @@
 })();
 
 /* Ad auto-refresh (user 2026-12-04): banner ads reload with a fresh ad
-   every 60s while the tab is visible, like AdSense — more impressions per
-   visit on long story pages. ALL slots on the page refresh (not only the
-   ones in view). Slots reload ONE AT A TIME so each ad renders correctly
-   (loading several at once made most of them vanish). */
+   every 60s, like AdSense — more impressions per visit on long story
+   pages. ALL slots on the page refresh (not only the ones in view), even
+   when the tab is in the background. Slots reload ONE AT A TIME so each
+   ad renders correctly (loading several at once made most of them vanish). */
 (function(){
   function reloadSlot(el, key, w, h, done){
     if(!key||!w||!h){if(done)done();return;}
@@ -804,7 +804,6 @@
     setTimeout(fin, 5000);
   }
   function refreshOnce(){
-    if(document.visibilityState!=="visible")return;
     var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
     var idx=0;
     (function next(){
