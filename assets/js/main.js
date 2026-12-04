@@ -781,3 +781,47 @@
   }
   initFollow();
 })();
+
+/* Ad auto-refresh (user 2026-12-04): banner ads reload with a fresh ad
+   every 60s while the tab is visible, like AdSense — more impressions per
+   visit on long story pages. Only slots in the viewport refresh. Slots are
+   reloaded one at a time (chained) so the global atOptions is never
+   overwritten mid-load. */
+(function(){
+  function viewable(el){
+    try{
+      var r=el.getBoundingClientRect();
+      return r.bottom>0 && r.top<window.innerHeight && r.height>0 && r.width>0;
+    }catch(e){return false;}
+  }
+  function reloadSlot(el, done){
+    var key=el.getAttribute("data-ad-key");
+    var w=el.getAttribute("data-ad-w");
+    var h=el.getAttribute("data-ad-h");
+    if(!key||!w||!h){if(done)done();return;}
+    el.innerHTML="";
+    var s1=document.createElement("script");
+    s1.text="atOptions={'key':'"+key+"','format':'iframe','height':"+h+",'width':"+w+",'params':{}};";
+    el.appendChild(s1);
+    var s2=document.createElement("script");
+    s2.setAttribute("data-cfasync","false");
+    s2.src="https://bauval.org/22/"+key;
+    var finished=false;
+    var fin=function(){if(!finished){finished=true;if(done)done();}};
+    s2.onload=fin; s2.onerror=fin;
+    el.appendChild(s2);
+    setTimeout(fin, 5000);
+  }
+  function refreshOnce(){
+    if(document.visibilityState!=="visible")return;
+    var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
+    var list=[];
+    for(var i=0;i<all.length;i++){if(viewable(all[i]))list.push(all[i]);}
+    var idx=0;
+    (function next(){
+      if(idx>=list.length)return;
+      reloadSlot(list[idx++], next);
+    })();
+  }
+  setInterval(refreshOnce, 60000);
+})();
