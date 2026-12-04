@@ -116,13 +116,6 @@
        padding:12px 4px 10px;text-align:center;min-width:0}
   .stat-num{font-size:22px;font-weight:800;color:var(--gold-bright);
        font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;overflow:hidden}
-  /* Rolling-digit (odometer) stat numbers, like YouTube's view/subscriber
-     count: each digit is a vertical strip that scrolls up when the number
-     grows and down when it shrinks. */
-  .digit{display:inline-block;overflow:hidden;height:1.1em;line-height:1.1em;vertical-align:top}
-  .digit-strip{display:block;transition:transform .65s cubic-bezier(.33,1,.68,1)}
-  .digit-strip span{display:block;height:1.1em;line-height:1.1em}
-  .digit-strip.no-anim{transition:none}
   .stat-label{font-size:11px;color:var(--muted);letter-spacing:.06em;
        text-transform:uppercase;margin-top:4px;white-space:nowrap;overflow:hidden}
   @media (max-width:480px){
@@ -782,86 +775,15 @@ function fetchLive() {
 fetchLive();
 setInterval(fetchLive, STATUS_EVERY_MS);
 
-// ---- Rolling-digit (odometer) stat numbers ----
-// Like YouTube's view/subscriber count: each digit is a vertical strip
-// that scrolls UP when the number grows and DOWN when it shrinks.
-// Numbers always come from GET /stats; the animation only changes how
-// the real value is displayed, never the value itself.
-var ROLL_STRIP = "012345678901234567890123456789"; // 0-9 x3, room to roll either way
-var ROLL_BASE = 10; // a digit's normal position lives in the middle copy
-var ROLL_DUR = 650; // ms, matches the .digit-strip transition
-function rollDigitAt(pos) { return parseInt(ROLL_STRIP[pos], 10); }
-function makeRollStrip() {
-  var strip = document.createElement("span");
-  strip.className = "digit-strip";
-  var html = "";
-  for (var j = 0; j < ROLL_STRIP.length; j++) html += "<span>" + ROLL_STRIP[j] + "</span>";
-  strip.innerHTML = html;
-  return strip;
-}
-function setRollPos(strip, pos, animate) {
-  if (!animate) strip.classList.add("no-anim");
-  strip.style.transform = "translateY(" + (-pos * 1.1) + "em)";
-  strip._pos = pos;
-  if (!animate) { void strip.offsetWidth; strip.classList.remove("no-anim"); }
-}
-function buildStatDigits(el, numStr) {
-  el.innerHTML = "";
-  for (var i = 0; i < numStr.length; i++) {
-    var col = document.createElement("span");
-    col.className = "digit";
-    var strip = makeRollStrip();
-    col.appendChild(strip);
-    el.appendChild(col);
-    setRollPos(strip, ROLL_BASE + parseInt(numStr[i], 10), false);
-  }
-  el.setAttribute("data-val", numStr);
-}
+// ---- Stat numbers: plain text, always sharp ----
+// (The old rolling-digit/odometer animation is removed: it left digits
+// half-rolled and overlapping whenever the value changed, which looked
+// garbled. Numbers still come from GET /stats; only the display changed.)
 function setStat(id, v) {
   var el = document.getElementById(id);
   if (!el) return;
   var n = (typeof v === "number" && isFinite(v)) ? Math.max(0, Math.floor(v)) : 0;
-  var newStr = String(n);
-  var curStr = el.getAttribute("data-val") || "";
-  if (curStr === newStr && el.children.length > 0) return;
-  if (el.children.length === 0) { buildStatDigits(el, newStr); return; }
-  var curN = parseInt(curStr, 10);
-  if (isNaN(curN)) curN = 0;
-  var increasing = n > curN;
-  var len = Math.max(curStr.length, newStr.length);
-  var oldP = curStr.padStart(len, "0");
-  var newP = newStr.padStart(len, "0");
-  el.innerHTML = "";
-  var strips = [];
-  for (var i = 0; i < len; i++) {
-    var col = document.createElement("span");
-    col.className = "digit";
-    var strip = makeRollStrip();
-    col.appendChild(strip);
-    el.appendChild(col);
-    setRollPos(strip, ROLL_BASE + parseInt(oldP[i], 10), false);
-    strips.push(strip);
-  }
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () {
-      for (var i = 0; i < len; i++) {
-        var a = parseInt(oldP[i], 10), b = parseInt(newP[i], 10);
-        if (a === b) continue;
-        var cur = strips[i]._pos, target = cur;
-        if (increasing) {
-          for (var p = cur + 1; p < ROLL_STRIP.length; p++) {
-            if (rollDigitAt(p) === b) { target = p; break; }
-          }
-        } else {
-          for (var p = cur - 1; p >= 0; p--) {
-            if (rollDigitAt(p) === b) { target = p; break; }
-          }
-        }
-        setRollPos(strips[i], target, true);
-      }
-    });
-  });
-  setTimeout(function () { buildStatDigits(el, newStr); }, ROLL_DUR + 80);
+  el.textContent = String(n);
 }
 function setEarnings(v) {
   var el = document.getElementById("stat-earnings");
