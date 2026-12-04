@@ -23,6 +23,12 @@
   ::-webkit-scrollbar-track{background:#141210}
   ::-webkit-scrollbar-thumb{background:#c9a227;border-radius:8px;border:2px solid #141210}
   ::-webkit-scrollbar-thumb:hover{background:#e3c766}
+  /* Mobile + tablet: no scrollbar at all — the page still scrolls, the
+     bar is just hidden. PC keeps the gold scrollbar. */
+  @media (max-width:1024px){
+    html,body{scrollbar-width:none;-ms-overflow-style:none}
+    ::-webkit-scrollbar{display:none;width:0;height:0}
+  }
   .wrap{max-width:640px;margin:0 auto;padding:30px 20px 64px}
   .brand{font-family:Georgia,"Times New Roman",serif;font-size:32px;font-weight:800;
          color:var(--gold);letter-spacing:.02em;line-height:1.1}
