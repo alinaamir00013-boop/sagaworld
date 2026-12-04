@@ -522,10 +522,11 @@ const STORIES_URL = "stories.json"; // same-origin list of {slug, title, categor
 const POLL_EVERY_MS = 60000;   // 60s
 const POLL_MAX_TRIES = 30;     // 30 minutes, then stop polling
 const MIN_CUSTOM_WORDS = 300;
-const MAX_THUMB_BYTES = 2 * 1024 * 1024; // 2 MB
+const MAX_THUMB_BYTES = 20 * 1024 * 1024; // 20 MB — thumbnail upload cap (the panel compresses to 1280x720 JPEG first; the server accepts up to ~15 MB of base64)
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB — base64 upload
-const MAX_AUDIO_RAW_BYTES = 25000000; // 25,000,000 bytes — raw-binary upload cap (safely under KV's 25 MiB value limit)
+const MAX_AUDIO_RAW_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB — effectively NO cap: large audio goes straight to R2 with a presigned URL, never through KV (user rule 2026-12-04: no MB limit on audio or thumbnail)
 const AUDIO_UPLOAD_URL = "https://sagaworld-push.blovedapp100.workers.dev/audio-upload";
+const AUDIO_PRESIGN_URL = "https://sagaworld-push.blovedapp100.workers.dev/audio-presign";
 const AUDIO_EXTS = ["mp3", "m4a", "wav", "ogg", "webm", "flac"];
 
 // ---- Slow-network fix (mobile data): render last-known numbers instantly
@@ -1056,7 +1057,7 @@ var AUDIO_CACHE_KEY = "saga_audio_upload";
 var DRAFT_CACHE_KEY = "saga_custom_draft";
 (function restoreCustomState() {
   var saved = loadCached(AUDIO_CACHE_KEY);
-  if (saved && saved.uploadId && saved.name && Date.now() - (saved.at || 0) < 3600000) {
+  if (saved && (saved.r2Key || saved.uploadId) && saved.name && Date.now() - (saved.at || 0) < 3600000) {
     savedAudioUpload = saved;
     var audioLabel = document.getElementById("audio-name-custom");
     if (audioLabel) audioLabel.textContent = "Audio uploaded: " + saved.name + " — ready to publish";
@@ -1117,10 +1118,11 @@ function readThumbFile(file) {
     // drawn to a canvas and re-encoded as JPEG. If the first pass is
     // still too big, quality and size step down until it fits — the
     // attached image is NEVER rejected for size, it is always compressed
-    // until it fits (target: under 1.5 MB, safely inside the server's
-    // 2 MB limit). The attached image always wins over the category
+    // until it fits (target: under 5 MB; the server accepts up to ~15 MB
+    // of base64, so there is effectively no thumbnail size limit — user
+    // rule 2026-12-04). The attached image always wins over the category
     // picture.
-    const MAX_SEND_BYTES = 1536 * 1024; // 1.5 MB
+    const MAX_SEND_BYTES = 5 * 1024 * 1024; // 5 MB
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = function () {
@@ -1184,11 +1186,10 @@ function readAudioFile(file) {
       return;
     }
     if (file.size > MAX_AUDIO_RAW_BYTES) {
-      // The browser cannot re-encode MP3 on a phone, so an oversized
-      // file is rejected here with guidance — the server compresses
-      // (128k -> 96k) before it ever rejects an audio it already has.
+      // Practically unreachable (10 GB cap) — only a file larger than
+      // the server can hold is rejected here.
       const mb = (file.size / (1024 * 1024)).toFixed(1);
-      reject("This audio is " + mb + " MB — too large to upload (max 25 MB). " +
+      reject("This audio is " + mb + " MB — too large to upload. " +
         "Please export it as a 96 kbps MP3 (much smaller) and try again.");
       return;
     }
@@ -1217,34 +1218,45 @@ function readAudioFile(file) {
 // Uses XMLHttpRequest (not fetch) so the upload shows a LIVE progress
 // percentage — fetch cannot report upload progress.
 function uploadAudioRaw(file, onProgress) {
+  // Large audio: upload DIRECTLY to R2 with a presigned PUT URL, so
+  // there is NO size cap (the old KV path capped at 25 MB). Step 1:
+  // ask the Worker for a presigned URL. Step 2: PUT the file straight
+  // to R2. The pipeline downloads it from R2 and deletes the staging
+  // object after the build.
   showStatus("Uploading audio… 0%", "");
-  return new Promise(function (resolve, reject) {
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", AUDIO_UPLOAD_URL, true);
-    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
-    xhr.setRequestHeader("X-Audio-Name", file.name);
-    xhr.setRequestHeader("X-Publish-Secret", PUBLISH_SECRET);
-    xhr.upload.onprogress = function (ev) {
-      if (!ev.lengthComputable) return;
-      var pct = Math.min(100, Math.round(ev.loaded * 100 / ev.total));
-      showStatus("Uploading audio… " + pct + "%", "");
-      if (typeof onProgress === "function") onProgress(pct);
-    };
-    xhr.onload = function () {
-      var data = null;
-      try { data = JSON.parse(xhr.responseText); } catch (e) {}
-      if (xhr.status >= 200 && xhr.status < 300 && data && data.ok && data.upload_id) {
-        resolve({ uploadId: data.upload_id });
-      } else {
-        reject("Audio upload failed: " +
-          ((data && data.error) || "the server rejected the file."));
+  return fetch(AUDIO_PRESIGN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, secret: PUBLISH_SECRET }),
+  })
+    .then(function (resp) { return resp.json(); })
+    .then(function (data) {
+      if (!data || !data.ok || !data.upload_url || !data.r2_key) {
+        throw new Error((data && data.error) || "could not start the audio upload");
       }
-    };
-    xhr.onerror = function () {
-      reject("Could not upload the audio — check your connection and try again.");
-    };
-    xhr.send(file);
-  });
+      return new Promise(function (resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        xhr.open("PUT", data.upload_url, true);
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+        xhr.upload.onprogress = function (ev) {
+          if (!ev.lengthComputable) return;
+          var pct = Math.min(100, Math.round(ev.loaded * 100 / ev.total));
+          showStatus("Uploading audio… " + pct + "%", "");
+          if (typeof onProgress === "function") onProgress(pct);
+        };
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve({ r2Key: data.r2_key });
+          } else {
+            reject("Audio upload failed: the server rejected the file.");
+          }
+        };
+        xhr.onerror = function () {
+          reject("Could not upload the audio — check your connection and try again.");
+        };
+        xhr.send(file);
+      });
+    });
 }
 
 document.getElementById("form-custom").addEventListener("submit", function (ev) {
@@ -1293,16 +1305,16 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
     };
     if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
     if (audio && audio.raw) {
-      // Large audio: upload the raw file first, then queue the story
-      // with the upload id (the server keeps the file).
+      // Large audio: upload the raw file first (direct to R2, no size
+      // cap), then queue the story with the R2 key.
       btn.textContent = "Uploading audio… 0%";
       uploadAudioRaw(audio.file, function (pct) {
         btn.textContent = "Uploading audio… " + pct + "%";
       }).then(function (up) {
-        body.audio_upload_id = up.uploadId;
+        body.audio_r2_key = up.r2Key;
         body.audio_name = audio.name;
         // Remember the upload so a refresh does not lose it.
-        savedAudioUpload = { uploadId: up.uploadId, name: audio.name, at: Date.now() };
+        savedAudioUpload = { r2Key: up.r2Key, name: audio.name, at: Date.now() };
         saveCached(AUDIO_CACHE_KEY, savedAudioUpload);
         postPublish(body, btn, clearCustomSaved);
       }).catch(function (msg) {
@@ -1313,7 +1325,12 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
       return;
     }
     if (useSavedAudio) {
-      body.audio_upload_id = savedAudioUpload.uploadId;
+      // A finished R2 upload (new) or a legacy KV upload id (old saves).
+      if (savedAudioUpload.r2Key) {
+        body.audio_r2_key = savedAudioUpload.r2Key;
+      } else if (savedAudioUpload.uploadId) {
+        body.audio_upload_id = savedAudioUpload.uploadId;
+      }
       body.audio_name = savedAudioUpload.name;
     }
     if (audio) {
