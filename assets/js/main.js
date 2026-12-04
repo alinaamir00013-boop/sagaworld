@@ -784,16 +784,11 @@
 
 /* Ad auto-refresh (user 2026-12-04): banner ads reload with a fresh ad
    every 60s while the tab is visible, like AdSense — more impressions per
-   visit on long story pages. Only slots in the viewport refresh. Slots are
-   reloaded one at a time (chained) so the global atOptions is never
+   visit on long story pages. ALL slots on the page refresh together
+   (grouped by ad unit so same-format ads swap in sync). Slots are
+   reloaded group by group so the global atOptions is never
    overwritten mid-load. */
 (function(){
-  function viewable(el){
-    try{
-      var r=el.getBoundingClientRect();
-      return r.bottom>0 && r.top<window.innerHeight && r.height>0 && r.width>0;
-    }catch(e){return false;}
-  }
   function reloadSlot(el, key, w, h, done){
     if(!key||!w||!h){if(done)done();return;}
     el.innerHTML="";
@@ -814,7 +809,6 @@
     var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
     var groups={};
     for(var i=0;i<all.length;i++){
-      if(!viewable(all[i]))continue;
       var k=all[i].getAttribute("data-ad-key");
       if(!groups[k])groups[k]=[];
       groups[k].push(all[i]);
