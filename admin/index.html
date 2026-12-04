@@ -522,7 +522,6 @@ const STORIES_URL = "stories.json"; // same-origin list of {slug, title, categor
 const POLL_EVERY_MS = 60000;   // 60s
 const POLL_MAX_TRIES = 30;     // 30 minutes, then stop polling
 const MIN_CUSTOM_WORDS = 300;
-const MAX_THUMB_BYTES = 20 * 1024 * 1024; // 20 MB — thumbnail upload cap (the panel compresses to 1280x720 JPEG first; the server accepts up to ~15 MB of base64)
 const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB — base64 upload
 const MAX_AUDIO_RAW_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB — effectively NO cap: large audio goes straight to R2 with a presigned URL, never through KV (user rule 2026-12-04: no MB limit on audio or thumbnail)
 const AUDIO_UPLOAD_URL = "https://sagaworld-push.blovedapp100.workers.dev/audio-upload";
@@ -1143,9 +1142,8 @@ function readAudioFile(file) {
       return;
     }
     if (file.size > MAX_AUDIO_BYTES) {
-      // Large file: it goes up as raw bytes in one request (base64 would
-      // inflate it past KV's 25 MB value cap). The submit handler
-      // uploads it first.
+      // Large file: it goes up via presigned direct-to-R2 upload
+      // (no base64, no size cap). The submit handler uploads it first.
       resolve({ raw: true, file: file, name: name });
       return;
     }
@@ -1161,11 +1159,9 @@ function readAudioFile(file) {
   });
 }
 
-// Large audio (over 15 MB, up to 25 MB): upload the raw file in one go
-// (no base64 — base64 would inflate it past KV's 25 MB value cap).
-// The Worker stores it and returns an upload id for the /publish call.
-// Uses XMLHttpRequest (not fetch) so the upload shows a LIVE progress
-// percentage — fetch cannot report upload progress.
+// Large audio (over 15 MB): upload direct to R2 with a presigned URL
+// (no size cap). Uses XMLHttpRequest (not fetch) so the upload shows
+// a LIVE progress percentage — fetch cannot report upload progress.
 function uploadAudioRaw(file, onProgress) {
   // Large audio: upload DIRECTLY to R2 with a presigned PUT URL, so
   // there is NO size cap (the old KV path capped at 25 MB). Step 1:
