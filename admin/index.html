@@ -17,6 +17,12 @@
   body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
        line-height:1.55;border-top:2px solid var(--gold)}
+  /* Premium custom scrollbar — SagaWorld gold on dark, every browser. */
+  html{scrollbar-width:thin;scrollbar-color:#c9a227 #141210}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:#141210}
+  ::-webkit-scrollbar-thumb{background:#c9a227;border-radius:8px;border:2px solid #141210}
+  ::-webkit-scrollbar-thumb:hover{background:#e3c766}
   .wrap{max-width:640px;margin:0 auto;padding:30px 20px 64px}
   .brand{font-family:Georgia,"Times New Roman",serif;font-size:32px;font-weight:800;
          color:var(--gold);letter-spacing:.02em;line-height:1.1}
