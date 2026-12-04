@@ -789,8 +789,23 @@
    ad renders correctly (loading several at once made most of them vanish). */
 (function(){
   function reloadSlot(el, key, w, h, done){
-    if(!key||!w||!h){if(done)done();return;}
+    if(!key){if(done)done();return;}
+    var fmt=el.getAttribute("data-ad-format");
     el.innerHTML="";
+    if(fmt==="native"){
+      var s=document.createElement("script");
+      s.async=true;
+      s.setAttribute("fetchpriority","high");
+      s.setAttribute("data-cfasync","false");
+      s.src="https://bauval.org/21/"+key;
+      var finished=false;
+      var fin=function(){if(!finished){finished=true;if(done)done();}};
+      s.onload=fin; s.onerror=fin;
+      el.appendChild(s);
+      setTimeout(fin, 5000);
+      return;
+    }
+    if(!w||!h){if(done)done();return;}
     var s1=document.createElement("script");
     s1.text="atOptions={'key':'"+key+"','format':'iframe','height':"+h+",'width':"+w+",'params':{}};";
     el.appendChild(s1);
