@@ -17,6 +17,12 @@ html{scrollbar-width:thin;scrollbar-color:#c9a227 #141210}
 ::-webkit-scrollbar-track{background:#141210}
 ::-webkit-scrollbar-thumb{background:#c9a227;border-radius:8px;border:2px solid #141210}
 ::-webkit-scrollbar-thumb:hover{background:#e3c766}
+/* Mobile + tablet: no scrollbar at all (user order 2026-12-04) — the page
+   still scrolls, the bar is just hidden. PC keeps the gold scrollbar. */
+@media (max-width:1024px){
+  html{scrollbar-width:none}
+  ::-webkit-scrollbar{display:none;width:0;height:0}
+}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
