@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Rail Ad Test</title>
+<style>body{background:#141210;color:#f2ede6;font-family:sans-serif}
+.ad-rail{display:block;position:fixed;top:120px;z-index:5}
+.ad-rail-left{left:calc(50% - 766px)}
+.ad-rail-right{right:calc(50% - 766px)}
+</style></head>
+<body>
+<h1 style="text-align:center">Rail ad test — left and right should show a 160x600 ad</h1>
+<div class="ad-rail ad-rail-left"><script>
+atOptions = {
+'key' : '755dd9acc4afc6cdc8c862309d0c6759',
+'format' : 'iframe',
+'height' : 600,
+'width' : 160,
+'params' : {}
+};
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/755dd9acc4afc6cdc8c862309d0c6759"></script></div>
+<div class="ad-rail ad-rail-right"><script>
+atOptions = {
+'key' : '755dd9acc4afc6cdc8c862309d0c6759',
+'format' : 'iframe',
+'height' : 600,
+'width' : 160,
+'params' : {}
+};
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/755dd9acc4afc6cdc8c862309d0c6759"></script></div>
+<p style="text-align:center">If the two side ads load here, the rail ad code itself works.</p>
+</body></html>
