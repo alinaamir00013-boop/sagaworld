@@ -54,6 +54,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 .ad-rail-right{right:calc(50% - 766px)}
 .ad-rail iframe{max-width:160px}
 }
+@media (min-width:1820px){
+.ad-rail-left{left:calc(50% - 906px)}
+.ad-rail-right{right:calc(50% - 906px)}
+.ad-rail iframe{max-width:300px}
+}
 
 /* ---------- header ---------- */
 .site-header{position:sticky;top:0;z-index:50;background:rgba(20,18,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
