@@ -68,7 +68,7 @@
   label:first-child{margin-top:0}
   .hint{font-weight:400;color:var(--muted);font-size:13px;
        letter-spacing:0;text-transform:none}
-  input[type=url],input[type=text],select,textarea{width:100%;padding:12px;
+  input[type=url],input[type=text],input[type=password],select,textarea{width:100%;padding:12px;
        font-size:15px;color:var(--text);background:#141210;border:1px solid var(--line);
        border-radius:8px;font-family:inherit;
        box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
@@ -332,11 +332,66 @@
   .icon-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .icon-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;
        stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* ---- Admin login gate: full-screen login, shown until unlocked.
+     No sign-up anywhere — only a password field. The login is
+     remembered (30-day session token in localStorage), so reopening
+     the panel does not ask again; only a password change, an explicit
+     log out, the 30 days expiring, or cleared browser data asks again. */
+  #login-screen{position:fixed;inset:0;z-index:9999;display:flex;
+       align-items:flex-start;justify-content:center;overflow:auto;
+       background:var(--bg);padding:56px 20px 40px}
+  #login-screen.hidden{display:none}
+  .login-card{width:100%;max-width:420px;background:var(--surface);
+       border:1px solid var(--line);border-top:2px solid var(--gold);
+       border-radius:12px;padding:28px 24px}
+  .login-card h1{font-size:22px}
+  .login-card form{padding:0;background:none;border:0;border-radius:0}
+  .login-card label{pointer-events:auto}
+  .login-forgot{margin:16px 0 0;font-size:14px;text-align:center}
+  .login-forgot a{color:var(--gold);text-decoration:none;font-weight:700}
+  .login-forgot a:hover{text-decoration:underline}
+  .logout-btn{margin-top:16px;padding:12px 18px;font-size:15px;font-weight:700;
+       letter-spacing:.02em;color:var(--text);background:#2e2a26;border:1px solid var(--line);
+       border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+  .logout-btn:hover{background:#3a352f;box-shadow:inset 0 0 0 1px var(--line)}
+  .logout-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 </style>
 </head>
 <body>
+<!-- Admin login gate: shown until the panel is unlocked. No sign-up —
+     only a password field (the password is set server-side). -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="brand">Saga<span>World</span></div>
+    <div class="tagline">Every story, a new world &middot; Admin</div>
+    <h1>Admin login</h1>
+    <p class="lede">Enter your admin password to open the panel.</p>
+    <form id="form-login">
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" autocomplete="current-password"
+             required placeholder="Your admin password">
+      <button type="submit" class="submit-btn">Log in</button>
+    </form>
+    <div class="mini-status" id="login-status" role="status" aria-live="polite"></div>
+    <p class="login-forgot"><a href="#" id="login-forgot-link">Forgot password?</a></p>
+    <form id="form-forgot" style="display:none">
+      <label for="forgot-code">Backup recovery code</label>
+      <input type="text" id="forgot-code" autocomplete="off"
+             required placeholder="Your backup recovery code">
+      <label for="forgot-new">New password</label>
+      <input type="password" id="forgot-new" autocomplete="new-password"
+             required placeholder="At least 8 characters">
+      <label for="forgot-confirm">Confirm new password</label>
+      <input type="password" id="forgot-confirm" autocomplete="new-password"
+             required placeholder="Repeat the new password">
+      <button type="submit" class="submit-btn">Reset password</button>
+      <p class="login-forgot"><a href="#" id="forgot-back-link">Back to login</a></p>
+    </form>
+    <div class="mini-status" id="forgot-status" role="status" aria-live="polite"></div>
+  </div>
+</div>
 <a class="site-link" href="https://sagaworldstories.com/" target="_blank" rel="noopener" aria-label="Visit Website">&#8599;</a>
-<div class="wrap">
+<div class="wrap" id="panel-wrap" style="display:none">
   <div class="brand">Saga<span>World</span></div>
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
@@ -503,6 +558,35 @@
   </div>
   </div><!-- /admin-grid -->
 
+  <div class="admin-section" id="section-change-password">
+    <h2>Change password</h2>
+    <p>Changing the password logs out every other browser and device at
+    once — only this browser stays logged in. You need your backup
+    recovery code as well, so someone who only steals the password
+    cannot change it and lock you out.</p>
+    <form id="form-change-password">
+      <label for="cp-old">Old password</label>
+      <input type="password" id="cp-old" autocomplete="current-password"
+             required placeholder="Your current password">
+
+      <label for="cp-new">New password</label>
+      <input type="password" id="cp-new" autocomplete="new-password"
+             required placeholder="At least 8 characters">
+
+      <label for="cp-confirm">Confirm new password</label>
+      <input type="password" id="cp-confirm" autocomplete="new-password"
+             required placeholder="Repeat the new password">
+
+      <label for="cp-recovery">Backup recovery code</label>
+      <input type="text" id="cp-recovery" autocomplete="off"
+             required placeholder="Your backup recovery code">
+
+      <button type="submit" class="submit-btn">Change password</button>
+    </form>
+    <div class="mini-status" id="cp-status" role="status" aria-live="polite"></div>
+    <button type="button" class="logout-btn" id="logout-btn">Log out</button>
+  </div>
+
   <div class="status" id="status" role="status" aria-live="polite"></div>
 
   <div class="howto">
@@ -533,9 +617,17 @@
 
 <script>
 "use strict";
-// Publish secret for the Worker endpoint. The real secret is substituted
-// in before this file is uploaded — never commit a real secret here.
-const PUBLISH_SECRET = "TljjxdBLRbVPF_icB1dgiO9GbsqGyaoZFQu9tx51Ahk";
+// Panel login (password gate). This page holds NO Worker secret anymore —
+// the old embedded PUBLISH_SECRET is gone. After login the Worker issues
+// a signed session token (30 days), kept in localStorage so reopening
+// the panel does not ask for the password again, and sent with every
+// request. A 401 from any call means the session is gone (expired, or
+// the password was changed elsewhere): the login screen comes back.
+// No sign-up anywhere — the password is set server-side; this page only
+// ever asks for it.
+const LOGIN_URL = "https://sagaworld-push.blovedapp100.workers.dev/panel/login";
+const CHANGE_PASSWORD_URL = "https://sagaworld-push.blovedapp100.workers.dev/panel/change-password";
+const FORGOT_URL = "https://sagaworld-push.blovedapp100.workers.dev/panel/forgot";
 const PUBLISH_URL = "https://sagaworld-push.blovedapp100.workers.dev/publish";
 const STATUS_URL = "https://sagaworld-push.blovedapp100.workers.dev/status";
 const STATS_URL = "https://sagaworld-push.blovedapp100.workers.dev/stats";
@@ -580,6 +672,66 @@ function fetchWithTimeout(url, opts) {
   const p = fetch(url, Object.assign({}, opts, { signal: ctrl.signal }));
   p.then(function () { clearTimeout(t); }, function () { clearTimeout(t); });
   return p;
+}
+
+// ---- Panel session (login gate) ----
+// localStorage, not sessionStorage: the login survives a closed tab and
+// a closed browser, for the token's 30 days. Only a password change, an
+// explicit log out, the 30 days expiring, or cleared browser data asks
+// for the password again.
+var panelUnlocked = false;
+const SESSION_KEY = "saga_panel_token";
+function getPanelToken() {
+  try { return localStorage.getItem(SESSION_KEY) || ""; } catch (e) { return ""; }
+}
+function setPanelToken(t) {
+  try { if (t) localStorage.setItem(SESSION_KEY, t); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* private mode — ignore */ }
+}
+function authHeaders(extra) {
+  const h = Object.assign({}, extra || {});
+  const t = getPanelToken();
+  if (t) h["Authorization"] = "Bearer " + t;
+  return h;
+}
+// Every Worker call from the panel goes through here: it attaches the
+// session token, and a 401 (session expired / password changed
+// elsewhere) drops back to the login screen.
+function apiFetch(url, opts) {
+  const o = Object.assign({}, opts || {});
+  o.headers = authHeaders(o.headers);
+  return fetch(url, o).then(function (resp) {
+    if (resp.status === 401) handleAuthFailure();
+    return resp;
+  });
+}
+function authedGet(url) {
+  return fetchWithTimeout(url, { cache: "no-store", headers: authHeaders() })
+    .then(function (resp) {
+      if (resp.status === 401) { handleAuthFailure(); throw new Error("unauthorized"); }
+      return resp.json();
+    });
+}
+function showLogin() {
+  panelUnlocked = false;
+  setPanelToken("");
+  var ls = document.getElementById("login-screen");
+  if (ls) ls.classList.remove("hidden");
+  var wrap = document.getElementById("panel-wrap");
+  if (wrap) wrap.style.display = "none";
+}
+function unlockPanel() {
+  panelUnlocked = true;
+  var ls = document.getElementById("login-screen");
+  if (ls) ls.classList.add("hidden");
+  var wrap = document.getElementById("panel-wrap");
+  if (wrap) wrap.style.display = "";
+  // Load the panel data now (it was gated while locked).
+  renderStats(loadCached("saga_stats_cache"));
+  fetchLive(); fetchStats(); loadStoryIndex(); loadCategoryList();
+}
+function handleAuthFailure() {
+  if (!panelUnlocked) return;
+  showLogin();
 }
 
 const CATEGORIES = ["18+ Stories",
@@ -797,9 +949,8 @@ setInterval(function () {
   });
 }, 1000);
 function fetchLive() {
-  fetchWithTimeout(STATUS_URL + "?secret=" + encodeURIComponent(PUBLISH_SECRET),
-    { cache: "no-store" })
-    .then(function (resp) { return resp.json(); })
+  if (!panelUnlocked) return;
+  authedGet(STATUS_URL)
     .then(function (data) {
       if (data && data.ok) { liveData = data; saveCached("saga_status_cache", data); renderLive(); }
     })
@@ -986,6 +1137,7 @@ function renderStats(data) {
   setEarnings(data.earnings ? data.earnings.month_revenue : 0);
 }
 function fetchStats() {
+  if (!panelUnlocked) return;
   if (document.hidden) return; // tab not visible — don't burn Worker requests
   fetchWithTimeout(STATS_URL, { cache: "no-store" })
     .then(function (resp) { return resp.json(); })
@@ -1049,7 +1201,7 @@ function postPublish(body, btn, onQueued) {
   const oldLabel = btn.textContent;
   btn.textContent = "Sending…";
   showStatus("Sending your story to the publisher…", "");
-  fetch(PUBLISH_URL, {
+  apiFetch(PUBLISH_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
@@ -1102,8 +1254,7 @@ document.getElementById("form-social").addEventListener("submit", function (ev) 
       method: "social",
       url: url,
       category: category,
-      title: title,
-      secret: PUBLISH_SECRET
+      title: title
     };
     if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
     btn.disabled = false;
@@ -1271,10 +1422,10 @@ function uploadAudioRaw(file, onProgress) {
   // to R2. The pipeline downloads it from R2 and deletes the staging
   // object after the build.
   showStatus("Uploading audio… 0%", "");
-  return fetch(AUDIO_PRESIGN_URL, {
+  return apiFetch(AUDIO_PRESIGN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: file.name, secret: PUBLISH_SECRET }),
+    body: JSON.stringify({ name: file.name }),
   })
     .then(function (resp) { return resp.json(); })
     .then(function (data) {
@@ -1347,8 +1498,7 @@ document.getElementById("form-custom").addEventListener("submit", function (ev) 
       method: "custom",
       title: title,
       category: category,
-      story_text: text,
-      secret: PUBLISH_SECRET
+      story_text: text
     };
     if (thumbDataUrl) body.thumb_base64 = thumbDataUrl;
     if (audio && audio.raw) {
@@ -1418,11 +1568,10 @@ document.getElementById("form-category").addEventListener("submit", function (ev
   readThumbFile(document.getElementById("cat-image").files[0]).then(function (imageDataUrl) {
     const body = {
       name: name,
-      description: description,
-      secret: PUBLISH_SECRET
+      description: description
     };
     if (imageDataUrl) body.image_base64 = imageDataUrl;
-    fetch(CATEGORY_URL, {
+    apiFetch(CATEGORY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
@@ -1467,6 +1616,7 @@ function fillOption(sel, value, text) {
   sel.appendChild(o);
 }
 function loadStoryIndex() {
+  if (!panelUnlocked) return;
   fetch(STORIES_URL, { cache: "no-store" })
     .then(function (resp) { return resp.json(); })
     .then(function (data) {
@@ -1536,10 +1686,9 @@ const TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M14 11v6"/></svg>';
 
 function loadCategoryList() {
+  if (!panelUnlocked) return;
   const listEl = document.getElementById("delete-category-list");
-  fetch(CATEGORIES_URL + "?secret=" + encodeURIComponent(PUBLISH_SECRET),
-    { cache: "no-store" })
-    .then(function (resp) { return resp.json(); })
+  authedGet(CATEGORIES_URL)
     .then(function (data) {
       const list = (data && data.categories) ||
         (Array.isArray(data) ? data : []);
@@ -1615,10 +1764,10 @@ document.getElementById("confirm-delete-story-yes").addEventListener("click", fu
   const statusEl = document.getElementById("delete-story-status");
   btn.disabled = true;
   showMiniStatus(statusEl, "Deleting…", "");
-  fetch(DELETE_URL, {
+  apiFetch(DELETE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ slug: slug, secret: PUBLISH_SECRET })
+    body: JSON.stringify({ slug: slug })
   }).then(function (resp) { return resp.json(); }).then(function (data) {
     btn.disabled = false;
     if (data && data.ok) {
@@ -1654,10 +1803,10 @@ document.getElementById("confirm-delete-category-yes").addEventListener("click",
   const statusEl = document.getElementById("delete-category-status");
   btn.disabled = true;
   showMiniStatus(statusEl, "Deleting…", "");
-  fetch(DELETE_CATEGORY_URL, {
+  apiFetch(DELETE_CATEGORY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ category: category, secret: PUBLISH_SECRET })
+    body: JSON.stringify({ category: category })
   }).then(function (resp) { return resp.json(); }).then(function (data) {
     btn.disabled = false;
     if (data && data.ok) {
@@ -1691,10 +1840,10 @@ document.getElementById("confirm-purge-records-yes").addEventListener("click", f
   box.classList.remove("show");
   btn.disabled = true;
   showMiniStatus(statusEl, "Deleting server records…", "");
-  fetch(PURGE_URL, {
+  apiFetch(PURGE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ secret: PUBLISH_SECRET })
+    body: JSON.stringify({})
   }).then(function (resp) { return resp.json(); }).then(function (data) {
     btn.disabled = false;
     if (data && data.ok) {
@@ -1711,6 +1860,162 @@ document.getElementById("confirm-purge-records-yes").addEventListener("click", f
       "connection and try again.", "err");
   });
 });
+
+// ---- Panel login gate: login, forgot, change password, log out ----
+// No sign-up anywhere — the password is set server-side; this page only
+// ever asks for it. A successful login saves the session token (30 days)
+// in localStorage, so reopening the panel does not ask again.
+document.getElementById("form-login").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const pw = document.getElementById("login-password").value;
+  const statusEl = document.getElementById("login-status");
+  if (!pw) return;
+  const btn = this.querySelector(".submit-btn");
+  btn.disabled = true;
+  showMiniStatus(statusEl, "Logging in…", "");
+  fetch(LOGIN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: pw })
+  }).then(function (resp) {
+    return resp.json().then(function (data) { return { status: resp.status, data: data }; });
+  }).then(function (out) {
+    btn.disabled = false;
+    if (out.data && out.data.ok && out.data.token) {
+      setPanelToken(out.data.token);
+      document.getElementById("login-password").value = "";
+      showMiniStatus(statusEl, "", "");
+      unlockPanel();
+    } else if (out.status === 429) {
+      showMiniStatus(statusEl, "Too many wrong passwords — try again in a few minutes.", "err");
+    } else {
+      showMiniStatus(statusEl, "Wrong password — try again.", "err");
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    showMiniStatus(statusEl, "Could not reach the server. Check your connection and try again.", "err");
+  });
+});
+
+// Forgot password: the backup recovery code (kept safe separately) sets
+// a new password without the old one. The code stays valid afterwards.
+document.getElementById("login-forgot-link").addEventListener("click", function (ev) {
+  ev.preventDefault();
+  document.getElementById("form-login").style.display = "none";
+  document.getElementById("login-forgot-link").style.display = "none";
+  document.getElementById("form-forgot").style.display = "";
+  document.getElementById("login-status").className = "mini-status";
+  document.getElementById("login-status").innerHTML = "";
+});
+document.getElementById("forgot-back-link").addEventListener("click", function (ev) {
+  ev.preventDefault();
+  document.getElementById("form-forgot").style.display = "none";
+  document.getElementById("form-login").style.display = "";
+  document.getElementById("login-forgot-link").style.display = "";
+  document.getElementById("forgot-status").className = "mini-status";
+  document.getElementById("forgot-status").innerHTML = "";
+});
+document.getElementById("form-forgot").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const code = document.getElementById("forgot-code").value.trim();
+  const np = document.getElementById("forgot-new").value;
+  const cf = document.getElementById("forgot-confirm").value;
+  const statusEl = document.getElementById("forgot-status");
+  if (np !== cf) { showMiniStatus(statusEl, "New passwords do not match.", "err"); return; }
+  if (np.length < 8) { showMiniStatus(statusEl, "New password must be at least 8 characters.", "err"); return; }
+  const btn = this.querySelector(".submit-btn");
+  btn.disabled = true;
+  showMiniStatus(statusEl, "Resetting password…", "");
+  fetch(FORGOT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recovery_code: code, new_password: np, new_password_confirm: cf })
+  }).then(function (resp) {
+    return resp.json().then(function (data) { return { status: resp.status, data: data }; });
+  }).then(function (out) {
+    btn.disabled = false;
+    if (out.data && out.data.ok) {
+      showMiniStatus(statusEl, "Password reset — log in with your new password.", "ok");
+      document.getElementById("form-forgot").reset();
+      document.getElementById("form-forgot").style.display = "none";
+      document.getElementById("form-login").style.display = "";
+      document.getElementById("login-forgot-link").style.display = "";
+    } else {
+      showMiniStatus(statusEl, "Could not reset: " +
+        escapeHtml((out.data && out.data.error) || "wrong recovery code."), "err");
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    showMiniStatus(statusEl, "Could not reach the server. Check your connection and try again.", "err");
+  });
+});
+
+// Change password (inside the panel): old password + new password +
+// confirm + backup recovery code — ALL FOUR are required, so someone
+// who only steals the password cannot change it and lock you out.
+// On success the server logs out every OTHER browser/device at once
+// and returns a fresh token for THIS browser, which is saved
+// automatically — you stay logged in, no re-login, and the new
+// password is saved for you.
+document.getElementById("form-change-password").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  const form = this;
+  const oldPw = document.getElementById("cp-old").value;
+  const np = document.getElementById("cp-new").value;
+  const cf = document.getElementById("cp-confirm").value;
+  const code = document.getElementById("cp-recovery").value.trim();
+  const statusEl = document.getElementById("cp-status");
+  if (np !== cf) { showMiniStatus(statusEl, "New passwords do not match.", "err"); return; }
+  if (np.length < 8) { showMiniStatus(statusEl, "New password must be at least 8 characters.", "err"); return; }
+  const btn = form.querySelector(".submit-btn");
+  btn.disabled = true;
+  const oldLabel = btn.textContent;
+  btn.textContent = "Changing…";
+  showMiniStatus(statusEl, "Changing password…", "");
+  apiFetch(CHANGE_PASSWORD_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ old_password: oldPw, new_password: np, new_password_confirm: cf, recovery_code: code })
+  }).then(function (resp) {
+    return resp.json().then(function (data) { return { status: resp.status, data: data }; });
+  }).then(function (out) {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+    if (out.data && out.data.ok) {
+      if (out.data.token) setPanelToken(out.data.token);
+      showMiniStatus(statusEl, "Password changed. Every other browser and device is now logged out — this browser stays logged in.", "ok");
+      form.reset();
+    } else if (out.status === 401) {
+      showMiniStatus(statusEl, "Your session ended — please log in again and retry.", "err");
+    } else {
+      showMiniStatus(statusEl, "Could not change the password: " +
+        escapeHtml((out.data && out.data.error) || "check the old password and recovery code."), "err");
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+    showMiniStatus(statusEl, "Could not reach the server. Check your connection and try again.", "err");
+  });
+});
+
+// Log out: forgets the session in this browser and shows the login screen.
+document.getElementById("logout-btn").addEventListener("click", function () {
+  setPanelToken("");
+  showLogin();
+});
+
+// ---- Login gate init ----
+// If a session token survived in localStorage, try it: a valid token
+// opens the panel straight away (no password asked), an invalid one
+// shows the login screen.
+(function initLogin() {
+  const t = getPanelToken();
+  if (!t) { showLogin(); return; }
+  authedGet(STATUS_URL).then(function (data) {
+    if (data && data.ok) { unlockPanel(); }
+    else { showLogin(); }
+  }).catch(function () { showLogin(); });
+})();
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
