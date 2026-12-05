@@ -335,6 +335,23 @@
   .pw-meter.medium .pw-meter-label{color:#f5a623}
   .pw-meter.strong .pw-meter-fill{background:#46a758}
   .pw-meter.strong .pw-meter-label{color:#46a758}
+  /* Show/hide password eye toggle: a small eye button inside the right
+     edge of a password field. The field is wrapped in .pw-field-wrap so
+     the toggle never moves the field or its error/meter elements. */
+  .pw-field-wrap{display:block;position:relative;width:100%}
+  .pw-field-wrap input[type=password],.pw-field-wrap input[type=text]{padding-right:42px}
+  .pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+       width:30px;height:30px;padding:0;display:flex;align-items:center;
+       justify-content:center;color:var(--muted);background:transparent;
+       border:0;border-radius:6px;cursor:pointer;
+       -webkit-tap-highlight-color:transparent}
+  .pw-eye:hover{color:var(--gold)}
+  .pw-eye:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  .pw-eye svg{width:19px;height:19px;fill:none;stroke:currentColor;
+       stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pw-eye .eye-off{display:none}
+  .pw-eye.showing .eye-on{display:none}
+  .pw-eye.showing .eye-off{display:block}
   /* A button held disabled by the length gate is not loading — show the
      not-allowed cursor instead of the in-flight wait cursor. */
   #form-login .submit-btn:disabled,#form-forgot .submit-btn:disabled,
@@ -392,8 +409,14 @@
     <p class="lede">Enter your admin password to open the panel.</p>
     <form id="form-login">
       <label for="login-password">Password</label>
-      <input type="password" id="login-password" autocomplete="current-password"
-             required placeholder="Your admin password">
+      <span class="pw-field-wrap">
+        <input type="password" id="login-password" autocomplete="current-password"
+               required placeholder="Your admin password">
+        <button type="button" class="pw-eye" data-for="login-password" aria-label="Show password" title="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </span>
       <p class="pw-len-err" id="login-pw-err">Password must be at least 8 characters</p>
       <button type="submit" class="submit-btn" disabled>Log in</button>
     </form>
@@ -404,16 +427,29 @@
       <input type="text" id="forgot-code" autocomplete="off"
              required placeholder="Your backup recovery code">
       <label for="forgot-new">New password</label>
-      <input type="password" id="forgot-new" autocomplete="new-password"
-             required placeholder="At least 8 characters, with letters and numbers">
+      <span class="pw-field-wrap">
+        <input type="password" id="forgot-new" autocomplete="new-password"
+               required placeholder="At least 8 characters, with letters and numbers">
+        <button type="button" class="pw-eye" data-for="forgot-new" aria-label="Show password" title="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </span>
       <p class="pw-len-err" id="forgot-pw-err">Password must be at least 8 characters</p>
       <div class="pw-meter" id="forgot-pw-meter">
         <div class="pw-meter-track"><div class="pw-meter-fill"></div></div>
         <div class="pw-meter-row"><span class="pw-meter-label"></span><span class="pw-meter-pct"></span></div>
       </div>
       <label for="forgot-confirm">Confirm new password</label>
-      <input type="password" id="forgot-confirm" autocomplete="new-password"
-             required placeholder="Repeat the new password">
+      <span class="pw-field-wrap">
+        <input type="password" id="forgot-confirm" autocomplete="new-password"
+               required placeholder="Repeat the new password">
+        <button type="button" class="pw-eye" data-for="forgot-confirm" aria-label="Show password" title="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </span>
+      <p class="pw-len-err" id="forgot-match-err">Passwords do not match</p>
       <button type="submit" class="submit-btn" disabled>Reset password</button>
       <p class="login-forgot"><a href="#" id="forgot-back-link">Back to login</a></p>
     </form>
@@ -596,12 +632,24 @@
     cannot change it and lock you out.</p>
     <form id="form-change-password">
       <label for="cp-old">Old password</label>
-      <input type="password" id="cp-old" autocomplete="current-password"
-             required placeholder="Your current password">
+      <span class="pw-field-wrap">
+        <input type="password" id="cp-old" autocomplete="current-password"
+               required placeholder="Your current password">
+        <button type="button" class="pw-eye" data-for="cp-old" aria-label="Show password" title="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </span>
 
       <label for="cp-new">New password</label>
-      <input type="password" id="cp-new" autocomplete="new-password"
-             required placeholder="At least 8 characters, with letters and numbers">
+      <span class="pw-field-wrap">
+        <input type="password" id="cp-new" autocomplete="new-password"
+               required placeholder="At least 8 characters, with letters and numbers">
+        <button type="button" class="pw-eye" data-for="cp-new" aria-label="Show password" title="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </span>
       <p class="pw-len-err" id="cp-pw-err">Password must be at least 8 characters</p>
       <div class="pw-meter" id="cp-pw-meter">
         <div class="pw-meter-track"><div class="pw-meter-fill"></div></div>
@@ -609,8 +657,15 @@
       </div>
 
       <label for="cp-confirm">Confirm new password</label>
-      <input type="password" id="cp-confirm" autocomplete="new-password"
-             required placeholder="Repeat the new password">
+      <span class="pw-field-wrap">
+        <input type="password" id="cp-confirm" autocomplete="new-password"
+               required placeholder="Repeat the new password">
+        <button type="button" class="pw-eye" data-for="cp-confirm" aria-label="Show password" title="Show password">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </span>
+      <p class="pw-len-err" id="cp-match-err">Passwords do not match</p>
 
       <label for="cp-recovery">Backup recovery code</label>
       <input type="text" id="cp-recovery" autocomplete="off"
@@ -1904,24 +1959,69 @@ document.getElementById("confirm-purge-records-yes").addEventListener("click", f
 // a red error under the field and keeps that form's submit button
 // disabled. Length only — letters/digits are still checked on submit
 // (strongEnoughPanelPassword) and by the server.
+// Per-form submit readiness: a form's submit button stays disabled
+// while ANY registered check fails. Each check returns true when its
+// own rule passes and updates its own error element. This lets the
+// length gate and the confirm-match check share one button without
+// fighting over it.
+var formGateChecks = {};
+function refreshFormSubmit(formId) {
+  var btn = document.querySelector("#" + formId + " .submit-btn");
+  if (!btn) return;
+  var checks = formGateChecks[formId] || [];
+  var ok = true;
+  for (var i = 0; i < checks.length; i++) { if (!checks[i]()) ok = false; }
+  btn.disabled = !ok;
+}
+function registerFormGateCheck(formId, fn) {
+  if (!formGateChecks[formId]) formGateChecks[formId] = [];
+  formGateChecks[formId].push(fn);
+  return fn;
+}
 function bindPwLengthGate(inputId, errId, formId) {
   var input = document.getElementById(inputId);
   var err = document.getElementById(errId);
-  var btn = document.querySelector("#" + formId + " .submit-btn");
   function check() {
     var tooShort = input.value.length < 8;
     err.classList.toggle("show", tooShort);
-    btn.disabled = tooShort;
     return !tooShort;
   }
-  input.addEventListener("input", check);
-  input.addEventListener("change", check);
-  check();
-  return check;
+  registerFormGateCheck(formId, check);
+  function refresh() { refreshFormSubmit(formId); return check(); }
+  input.addEventListener("input", refresh);
+  input.addEventListener("change", refresh);
+  refresh();
+  return refresh;
 }
 var gateLoginPw = bindPwLengthGate("login-password", "login-pw-err", "form-login");
 var gateForgotPw = bindPwLengthGate("forgot-new", "forgot-pw-err", "form-forgot");
 var gateChangePw = bindPwLengthGate("cp-new", "cp-pw-err", "form-change-password");
+// Live confirm-mismatch check: on the Change password and Forgot
+// forms, the Confirm field must match the New Password field. While
+// Confirm is empty or differs, a red error shows under Confirm and
+// the submit button stays disabled. Client-side only — the server
+// already validates matching; this adds the live feedback.
+function bindPwMatchGate(newId, confirmId, errId, formId) {
+  var np = document.getElementById(newId);
+  var cf = document.getElementById(confirmId);
+  var err = document.getElementById(errId);
+  function check() {
+    var empty = !cf.value.length;
+    var mismatch = !empty && cf.value !== np.value;
+    err.classList.toggle("show", mismatch);
+    return !empty && !mismatch;
+  }
+  registerFormGateCheck(formId, check);
+  function refresh() { refreshFormSubmit(formId); return check(); }
+  np.addEventListener("input", refresh);
+  np.addEventListener("change", refresh);
+  cf.addEventListener("input", refresh);
+  cf.addEventListener("change", refresh);
+  refresh();
+  return refresh;
+}
+var matchForgotPw = bindPwMatchGate("forgot-new", "forgot-confirm", "forgot-match-err", "form-forgot");
+var matchChangePw = bindPwMatchGate("cp-new", "cp-confirm", "cp-match-err", "form-change-password");
 // Password strength meter (display only) under the new-password fields,
 // like the big websites: coloured fill bar + Low/Medium/Strong label +
 // percentage, live on every keystroke. It NEVER changes the submit
@@ -1969,6 +2069,21 @@ function bindPwStrengthMeter(inputId, meterId) {
 }
 var meterForgotPw = bindPwStrengthMeter("forgot-new", "forgot-pw-meter");
 var meterChangePw = bindPwStrengthMeter("cp-new", "cp-pw-meter");
+// Show/hide password eye toggle: a small eye button inside the right
+// edge of every password field. Tapping it switches that field between
+// type="password" and type="text" and swaps the eye icon. It never
+// touches the length gate, the strength meter, or the form layout.
+document.querySelectorAll(".pw-eye").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    var input = document.getElementById(btn.getAttribute("data-for"));
+    if (!input) return;
+    var showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    btn.classList.toggle("showing", !showing);
+    btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+    btn.setAttribute("title", showing ? "Show password" : "Hide password");
+  });
+});
 
 document.getElementById("form-login").addEventListener("submit", function (ev) {
   ev.preventDefault();
