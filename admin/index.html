@@ -385,13 +385,6 @@
        align-items:flex-start;justify-content:center;overflow:auto;
        background:var(--bg);padding:56px 20px 40px}
   #login-screen.hidden{display:none}
-  /* Gate loading state: shown while the saved session token is being
-     checked, so neither the login overlay nor the panel flashes first.
-     Hidden by showLogin()/unlockPanel() once the check resolves. */
-  #gate-loading{position:fixed;inset:0;z-index:9998;display:flex;
-       align-items:center;justify-content:center;background:var(--bg);
-       color:var(--gold);font-size:15px;font-weight:700;letter-spacing:.04em}
-  #gate-loading.hidden{display:none}
   .login-card{width:100%;max-width:420px;background:var(--surface);
        border:1px solid var(--line);border-top:2px solid var(--gold);
        border-radius:12px;padding:28px 24px}
@@ -409,10 +402,6 @@
 </style>
 </head>
 <body>
-<!-- Gate loading state: shown while the saved session token is checked.
-     The login overlay and the panel both start hidden, so on refresh with
-     a valid session neither flashes before the check resolves. -->
-<div id="gate-loading">Loading&hellip;</div>
 <!-- Admin login gate: shown only after the token check finds no valid
      session. No sign-up — only a password field (the password is set
      server-side). -->
@@ -472,7 +461,11 @@
   </div>
 </div>
 <a class="site-link" href="https://sagaworldstories.com/" target="_blank" rel="noopener" aria-label="Visit Website">&#8599;</a>
-<div class="wrap" id="panel-wrap" style="display:none">
+<!-- Panel shell: visible immediately on load (optimistic unlock — no
+     loading screen). The saved-token check runs in the background; if it
+     fails, showLogin() hides this and shows the login overlay. The shell
+     holds no protected data — all data loads via authenticated API calls. -->
+<div class="wrap" id="panel-wrap">
   <div class="brand">Saga<span>World</span></div>
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
@@ -859,14 +852,9 @@ function authedGet(url) {
       return resp.json();
     });
 }
-function hideGateLoading() {
-  var g = document.getElementById("gate-loading");
-  if (g) g.classList.add("hidden");
-}
 function showLogin() {
   panelUnlocked = false;
   setPanelToken("");
-  hideGateLoading();
   var ls = document.getElementById("login-screen");
   if (ls) ls.classList.remove("hidden");
   var wrap = document.getElementById("panel-wrap");
@@ -874,7 +862,6 @@ function showLogin() {
 }
 function unlockPanel() {
   panelUnlocked = true;
-  hideGateLoading();
   var ls = document.getElementById("login-screen");
   if (ls) ls.classList.add("hidden");
   var wrap = document.getElementById("panel-wrap");
@@ -2442,9 +2429,10 @@ document.getElementById("logout-btn").addEventListener("click", function () {
 });
 
 // ---- Login gate init ----
-// If a session token survived in localStorage, try it: a valid token
-// opens the panel straight away (no password asked), an invalid one
-// shows the login screen.
+// Optimistic unlock: the panel shell is already visible on load (no
+// loading screen). The saved session token is checked in the background:
+// a valid token keeps the panel open (no password asked), an invalid or
+// missing one hides the panel and shows the login screen.
 (function initLogin() {
   const t = getPanelToken();
   if (!t) { showLogin(); return; }
