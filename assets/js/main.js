@@ -821,6 +821,32 @@
     s2.onload=fin; s2.onerror=fin;
     el.appendChild(s2);
     setTimeout(fin, 5000);
+    // Side rails: re-apply the scale-up so the single rail ad keeps
+    // filling the screen to the bottom after every refresh.
+    if(el.classList && el.classList.contains("ad-rail")) fitRailMain(el, w, h);
+  }
+  // Scale a single rail ad up so it fills the screen from the gold line
+  // to the bottom (user 2026-12-05: resize the SAME ad, do not add a
+  // second one). Mirrors fitRail() in the rail loader.
+  function fitRailMain(el, w, h){
+    if(!el || !w || !h) return;
+    var vh=window.innerHeight||0;
+    var avail=vh-72;
+    if(avail<=0) return;
+    var scale=avail/h;
+    var wrap=document.querySelector(".wrap");
+    var sideSpace=wrap?(window.innerWidth-wrap.offsetWidth)/2:w;
+    if(sideSpace<=0)sideSpace=w;
+    var maxScale=sideSpace/w;
+    if(scale>maxScale)scale=maxScale;
+    if(scale<1)scale=1;
+    var isRight=el.classList.contains("ad-rail-right");
+    var tries=0;
+    var iv=setInterval(function(){
+      var fr=el.querySelector("iframe");
+      if(fr){clearInterval(iv);fr.style.transform="scale("+scale+")";fr.style.transformOrigin=isRight?"top right":"top left";}
+      tries++;if(tries>24)clearInterval(iv);
+    },250);
   }
   function refreshOnce(){
     var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
@@ -833,9 +859,9 @@
       // reaches the first rail slot, blank ALL rail slots at the same
       // moment, so both sides change at once instead of one after the
       // other. They refill one by one (atOptions is a single global).
-      if(!railsCleared && el.classList && el.classList.contains("rail-slot")){
+      if(!railsCleared && el.classList && el.classList.contains("ad-rail")){
         railsCleared=true;
-        var rs=document.querySelectorAll(".rail-slot.ad-refresh[data-ad-key]");
+        var rs=document.querySelectorAll(".ad-rail.ad-refresh[data-ad-key]");
         for(var i=0;i<rs.length;i++){
           var r=rs[i];
           var hh=r.offsetHeight;
