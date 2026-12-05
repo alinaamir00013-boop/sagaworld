@@ -52,7 +52,7 @@ button,a{-webkit-tap-highlight-color:transparent}
    the content. The max() clamp keeps the rails on-screen at any width. */
 .ad-rail{display:none}
 @media (min-width:1280px){
-.ad-rail{display:block;position:fixed;top:72px;z-index:45}
+.ad-rail{display:block;position:fixed;top:72px;z-index:45;opacity:0;transition:opacity .35s}
 .ad-rail-left{left:0}
 .ad-rail-right{right:0}
 .ad-rail iframe{max-width:160px}

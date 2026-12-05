@@ -795,6 +795,9 @@
     // reloads (prevents the scroll jolt while reading with audio on).
     var curH=el.offsetHeight;
     if(curH>0){el.style.minHeight=curH+"px";}
+    // Side rails: hide until the fresh ad is re-scaled, so the refresh
+    // never flashes the small native-size ad before fitRailMain fits it.
+    if(el.classList && el.classList.contains("ad-rail")){el.style.opacity="0";}
     el.innerHTML="";
     if(fmt==="native"){
       var s=document.createElement("script");
@@ -851,9 +854,9 @@
     var tries=0;
     var iv=setInterval(function(){
       var fr=el.querySelector("iframe");
-      if(fr){clearInterval(iv);fr.style.transform="scale("+scale+")";fr.style.transformOrigin=isRight?"top right":"top left";}
-      tries++;if(tries>24)clearInterval(iv);
-    },250);
+      if(fr){clearInterval(iv);fr.style.transform="scale("+scale+")";fr.style.transformOrigin=isRight?"top right":"top left";el.style.opacity="1";}
+      tries++;if(tries>60)clearInterval(iv);
+    },100);
   }
   function refreshOnce(){
     var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
