@@ -1959,7 +1959,10 @@ function syncEditCategoryForm() {
   }
   nameEl.value = cat.name;
   thumbEl.onerror = function () { thumbEl.hidden = true; };
-  thumbEl.src = SITE_URL + "/assets/thumbs/cat-" + slug + ".jpg";
+  // The tile/poster image is cat-<slug>-poster.jpg for every category.
+  // (cat-<slug>.jpg does NOT match for Native American's: its og image
+  // is cat-native-american.jpg while the slug is native-americans.)
+  thumbEl.src = SITE_URL + "/assets/thumbs/cat-" + slug + "-poster.jpg";
   thumbEl.hidden = false;
   document.getElementById("edit-category-image").value = "";
   document.getElementById("edit-category-image-name").textContent = "";
