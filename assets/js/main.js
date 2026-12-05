@@ -825,11 +825,46 @@
   function refreshOnce(){
     var all=document.querySelectorAll(".ad-refresh[data-ad-key]");
     var idx=0;
+    var railsCleared=false;
     (function next(){
       if(idx>=all.length)return;
       var el=all[idx++];
+      // Side rails change TOGETHER (user 2026-12-05): when the refresh
+      // reaches the first rail slot, blank ALL rail slots at the same
+      // moment, so both sides change at once instead of one after the
+      // other. They refill one by one (atOptions is a single global).
+      if(!railsCleared && el.classList && el.classList.contains("rail-slot")){
+        railsCleared=true;
+        var rs=document.querySelectorAll(".rail-slot.ad-refresh[data-ad-key]");
+        for(var i=0;i<rs.length;i++){
+          var r=rs[i];
+          var hh=r.offsetHeight;
+          if(hh>0){r.style.minHeight=hh+"px";}
+          r.innerHTML="";
+        }
+      }
       reloadSlot(el, el.getAttribute("data-ad-key"), el.getAttribute("data-ad-w"), el.getAttribute("data-ad-h"), next);
     })();
   }
   setInterval(refreshOnce, 60000);
+  // Native banner first-load retry (user 2026-12-05): the middle native
+  // ad sometimes stays blank on first load but appears after a manual
+  // page refresh, so retry any native slot that is still empty a few
+  // seconds after the page loads. Runs once only.
+  setTimeout(function(){
+    var natives=document.querySelectorAll('.ad-refresh[data-ad-format="native"][data-ad-key]');
+    for(var i=0;i<natives.length;i++){
+      var n=natives[i];
+      var filled=false;
+      var kids=n.childNodes;
+      for(var j=0;j<kids.length;j++){
+        var k=kids[j];
+        if(k.nodeType===1 && k.tagName!=="SCRIPT"){filled=true;break;}
+        if(k.nodeType===3 && k.textContent && k.textContent.trim()){filled=true;break;}
+      }
+      if(!filled){
+        reloadSlot(n, n.getAttribute("data-ad-key"), n.getAttribute("data-ad-w"), n.getAttribute("data-ad-h"), null);
+      }
+    }
+  }, 6000);
 })();
