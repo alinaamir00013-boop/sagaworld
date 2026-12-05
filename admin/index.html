@@ -848,7 +848,15 @@ function apiFetch(url, opts) {
 function authedGet(url) {
   return fetchWithTimeout(url, { cache: "no-store", headers: authHeaders() })
     .then(function (resp) {
-      if (resp.status === 401) { handleAuthFailure(); throw new Error("unauthorized"); }
+      if (resp.status === 401) {
+        handleAuthFailure();
+        // Mark a confirmed 401 so callers can tell it apart from a
+        // transient failure (network error, timeout, 500). Only a
+        // confirmed 401 means the session is really gone.
+        var err = new Error("unauthorized");
+        err.authFailed = true;
+        throw err;
+      }
       return resp.json();
     });
 }
@@ -2433,13 +2441,39 @@ document.getElementById("logout-btn").addEventListener("click", function () {
 // loading screen). The saved session token is checked in the background:
 // a valid token keeps the panel open (no password asked), an invalid or
 // missing one hides the panel and shows the login screen.
+//
+// A transient failure (network error, 8s timeout, server 500) must NEVER
+// log the user out: on a slow connection the token check routinely
+// fails once, and the old code wiped the saved token on ANY failure,
+// which is why the panel kept logging him out on reopen/refresh. Only
+// a confirmed 401 means the session is really gone.
+function checkSessionOnce() {
+  return authedGet(STATUS_URL).then(function (data) {
+    return (data && data.ok) ? "ok" : "transient";
+  }).catch(function (err) {
+    return (err && err.authFailed) ? "unauthorized" : "transient";
+  });
+}
 (function initLogin() {
   const t = getPanelToken();
   if (!t) { showLogin(); return; }
-  authedGet(STATUS_URL).then(function (data) {
-    if (data && data.ok) { unlockPanel(); }
-    else { showLogin(); }
-  }).catch(function () { showLogin(); });
+  checkSessionOnce().then(function (status) {
+    if (status === "ok") { unlockPanel(); return; }
+    if (status === "unauthorized") { showLogin(); return; }
+    // Transient failure: retry once after a short delay.
+    setTimeout(function () {
+      checkSessionOnce().then(function (status2) {
+        if (status2 === "ok") { unlockPanel(); }
+        else if (status2 === "unauthorized") { showLogin(); }
+        else {
+          // Still unreachable: trust the saved token and open the
+          // panel. The background polls will confirm the session, or
+          // log out on a real 401, so a bad token cannot stay open.
+          unlockPanel();
+        }
+      });
+    }, 2000);
+  });
 })();
 
 function escapeHtml(s) {
