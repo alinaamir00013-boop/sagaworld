@@ -1,5 +1,10 @@
 [
  {
+  "slug": "test-demo-post-2-please-delete",
+  "title": "TEST Demo Post 2 Please Delete",
+  "category": "Revenge Stories"
+ },
+ {
   "slug": "test-demo-post-please-delete",
   "title": "TEST Demo Post Please Delete",
   "category": "Revenge Stories"
