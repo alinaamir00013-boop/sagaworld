@@ -168,6 +168,7 @@
     .publish-grid .live{grid-column:2;grid-row:1}
     .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
     .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
+    .admin-grid #section-edit-category{grid-column:1 / -1;grid-row:4}
     .admin-grid #section-purge-records{grid-column:1 / -1;grid-row:2}
   }
   /* PC layout (>1024px) — premium dashboard: wider shell, big stat cards
@@ -197,6 +198,7 @@
     .admin-grid #section-delete-post{grid-column:2;grid-row:2}
     .admin-grid #section-purge-records{grid-column:3;grid-row:2}
     .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
+    .admin-grid #section-edit-category{grid-column:1 / -1;grid-row:4}
     .admin-section{margin-top:0;padding:26px;border-top:2px solid var(--gold)}
     .admin-section h2{font-size:19px}
     .howto{max-width:820px}
@@ -358,6 +360,7 @@
   #form-change-password .submit-btn:disabled{cursor:not-allowed}
   /* Delete-a-category list: one row per category, delete icon beside the name */
   .cat-list{margin-top:6px}
+  .edit-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:8px;margin:6px 0 4px}
   .cat-row{display:flex;align-items:center;gap:10px;padding:10px 6px;
        border-top:1px solid var(--line);border-radius:6px}
   .cat-row:first-child{border-top:0}
@@ -382,6 +385,13 @@
        align-items:flex-start;justify-content:center;overflow:auto;
        background:var(--bg);padding:56px 20px 40px}
   #login-screen.hidden{display:none}
+  /* Gate loading state: shown while the saved session token is being
+     checked, so neither the login overlay nor the panel flashes first.
+     Hidden by showLogin()/unlockPanel() once the check resolves. */
+  #gate-loading{position:fixed;inset:0;z-index:9998;display:flex;
+       align-items:center;justify-content:center;background:var(--bg);
+       color:var(--gold);font-size:15px;font-weight:700;letter-spacing:.04em}
+  #gate-loading.hidden{display:none}
   .login-card{width:100%;max-width:420px;background:var(--surface);
        border:1px solid var(--line);border-top:2px solid var(--gold);
        border-radius:12px;padding:28px 24px}
@@ -399,9 +409,14 @@
 </style>
 </head>
 <body>
-<!-- Admin login gate: shown until the panel is unlocked. No sign-up —
-     only a password field (the password is set server-side). -->
-<div id="login-screen">
+<!-- Gate loading state: shown while the saved session token is checked.
+     The login overlay and the panel both start hidden, so on refresh with
+     a valid session neither flashes before the check resolves. -->
+<div id="gate-loading">Loading&hellip;</div>
+<!-- Admin login gate: shown only after the token check finds no valid
+     session. No sign-up — only a password field (the password is set
+     server-side). -->
+<div id="login-screen" class="hidden">
   <div class="login-card">
     <div class="brand">Saga<span>World</span></div>
     <div class="tagline">Every story, a new world &middot; Admin</div>
@@ -611,6 +626,26 @@
     <div class="mini-status" id="delete-category-status" role="status" aria-live="polite"></div>
   </div>
 
+  <div class="admin-section" id="section-edit-category">
+    <h2>Edit category</h2>
+    <p>Change a category's name or thumbnail. The change goes live in a few minutes.</p>
+    <label for="edit-category-select">Category</label>
+    <select id="edit-category-select">
+      <option value="">Loading categories…</option>
+    </select>
+    <label for="edit-category-name">Name</label>
+    <input type="text" id="edit-category-name" autocomplete="off"
+           placeholder="Category name">
+    <label>Current thumbnail</label>
+    <img id="edit-category-thumb" class="edit-thumb" alt="" hidden>
+    <label for="edit-category-image">New thumbnail <span class="hint">(optional — JPEG or PNG,
+      any size)</span></label>
+    <input type="file" id="edit-category-image" accept="image/jpeg,image/png">
+    <div class="wordcount" id="edit-category-image-name"></div>
+    <button type="button" class="submit-btn" id="edit-category-save">Save changes</button>
+    <div class="mini-status" id="edit-category-status" role="status" aria-live="polite"></div>
+  </div>
+
   <div class="admin-section" id="section-purge-records">
     <h2>Server records</h2>
     <p>Delete all old server records (queued stories, status entries, failed attempts). Your live stories on the site are NOT touched — only the server's records are cleared. Use it when the panel wrongly says a story is already queued.</p>
@@ -722,6 +757,7 @@ const PUBLISH_URL = "https://api.sagaworldstories.com/publish";
 const STATUS_URL = "https://api.sagaworldstories.com/status";
 const STATS_URL = "https://api.sagaworldstories.com/stats";
 const CATEGORY_URL = "https://api.sagaworldstories.com/category";
+const EDIT_CATEGORY_URL = "https://api.sagaworldstories.com/category/edit";
 const DELETE_URL = "https://api.sagaworldstories.com/delete";
 const DELETE_CATEGORY_URL = "https://api.sagaworldstories.com/delete-category";
 const PURGE_URL = "https://api.sagaworldstories.com/admin/purge-records";
@@ -823,9 +859,14 @@ function authedGet(url) {
       return resp.json();
     });
 }
+function hideGateLoading() {
+  var g = document.getElementById("gate-loading");
+  if (g) g.classList.add("hidden");
+}
 function showLogin() {
   panelUnlocked = false;
   setPanelToken("");
+  hideGateLoading();
   var ls = document.getElementById("login-screen");
   if (ls) ls.classList.remove("hidden");
   var wrap = document.getElementById("panel-wrap");
@@ -833,6 +874,7 @@ function showLogin() {
 }
 function unlockPanel() {
   panelUnlocked = true;
+  hideGateLoading();
   var ls = document.getElementById("login-screen");
   if (ls) ls.classList.add("hidden");
   var wrap = document.getElementById("panel-wrap");
@@ -1404,7 +1446,8 @@ document.getElementById("audio-file-custom").addEventListener("change", updateWo
 [["thumb-file-social", "thumb-name-social"],
  ["thumb-file-custom", "thumb-name-custom"],
  ["audio-file-custom", "audio-name-custom"],
- ["cat-image", "cat-image-name"]].forEach(function (pair) {
+ ["cat-image", "cat-image-name"],
+ ["edit-category-image", "edit-category-image-name"]].forEach(function (pair) {
   const input = document.getElementById(pair[0]);
   const label = document.getElementById(pair[1]);
   input.addEventListener("change", function () {
@@ -1784,11 +1827,33 @@ deleteCatSel.addEventListener("change", function () {
 });
 loadStoryIndex();
 
+// ---- Publish-form category dropdowns: rebuilt from the live list
+// (GET /categories) so a rename shows up here at once. The hardcoded
+// CATEGORIES array is only the fallback until the first fetch lands.
+// The current selection is kept when it still exists.
+function refreshCatSelects(names) {
+  var list = (names && names.length) ? names : CATEGORIES;
+  document.querySelectorAll(".cat-select").forEach(function (sel) {
+    var prev = sel.value;
+    sel.innerHTML = "";
+    list.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c;
+      o.textContent = c;
+      sel.appendChild(o);
+    });
+    if (prev && list.indexOf(prev) !== -1) sel.value = prev;
+  });
+}
+
 // ---- Delete a category: list of categories from the Worker ----
 // Each row has its own delete icon button beside the category name —
 // no dropdown, no separate delete button.
 // Step 1 (the icon) only opens the confirm box — it never posts.
 // Step 2 ("Yes, delete permanently") is the ONLY place that POSTs /delete-category.
+// The same fetched list also feeds the Edit-category dropdown and the
+// publish-form dropdowns (refreshCatSelects above).
+let liveCategoryList = []; // [{slug, name}]
 let pendingDeleteCategory = null;
 const TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
   '<path d="M3 6h18"/>' +
@@ -1804,6 +1869,11 @@ function loadCategoryList() {
     .then(function (data) {
       const list = (data && data.categories) ||
         (Array.isArray(data) ? data : []);
+      liveCategoryList = list.map(function (c) {
+        return { slug: c.slug || c.name, name: c.name || c.slug };
+      });
+      fillEditCategorySelect();
+      refreshCatSelects(liveCategoryList.map(function (c) { return c.name; }));
       listEl.innerHTML = "";
       if (!list.length) {
         const p = document.createElement("p");
@@ -1845,6 +1915,119 @@ function loadCategoryList() {
     });
 }
 loadCategoryList();
+
+// ---- Edit a category: pick one, change its name and/or thumbnail ----
+// The dropdown is filled from the same live list as the delete list
+// (loadCategoryList above). The name field is pre-filled with the
+// current name and the preview shows the current thumbnail. Only what
+// changed is sent: a new name only when it differs, an image only when
+// a file was picked. The Worker queues an edit-category op; the
+// pipeline renames the category (stories + page + tile files) and/or
+// swaps the thumbnail, then the lists refresh.
+function fillEditCategorySelect() {
+  var sel = document.getElementById("edit-category-select");
+  var prev = sel.value;
+  sel.innerHTML = "";
+  if (!liveCategoryList.length) {
+    fillOption(sel, "", "No categories found");
+    sel.disabled = true;
+    syncEditCategoryForm();
+    return;
+  }
+  sel.disabled = false;
+  liveCategoryList.forEach(function (c) {
+    fillOption(sel, c.slug, c.name);
+  });
+  if (prev) {
+    var ok = liveCategoryList.some(function (c) { return c.slug === prev; });
+    if (ok) sel.value = prev;
+  }
+  syncEditCategoryForm();
+}
+function syncEditCategoryForm() {
+  var sel = document.getElementById("edit-category-select");
+  var slug = sel.value;
+  var cat = null;
+  liveCategoryList.forEach(function (c) { if (c.slug === slug) cat = c; });
+  var nameEl = document.getElementById("edit-category-name");
+  var thumbEl = document.getElementById("edit-category-thumb");
+  if (!cat) {
+    nameEl.value = "";
+    thumbEl.hidden = true;
+    thumbEl.removeAttribute("src");
+    return;
+  }
+  nameEl.value = cat.name;
+  thumbEl.onerror = function () { thumbEl.hidden = true; };
+  thumbEl.src = SITE_URL + "/assets/thumbs/cat-" + slug + ".jpg";
+  thumbEl.hidden = false;
+  document.getElementById("edit-category-image").value = "";
+  document.getElementById("edit-category-image-name").textContent = "";
+}
+document.getElementById("edit-category-select").addEventListener("change", syncEditCategoryForm);
+document.getElementById("edit-category-save").addEventListener("click", function () {
+  var statusEl = document.getElementById("edit-category-status");
+  var sel = document.getElementById("edit-category-select");
+  var slug = sel.value;
+  if (!slug) {
+    showMiniStatus(statusEl, "Pick a category first.", "err");
+    return;
+  }
+  var cat = null;
+  liveCategoryList.forEach(function (c) { if (c.slug === slug) cat = c; });
+  if (!cat) {
+    showMiniStatus(statusEl, "Pick a category first.", "err");
+    return;
+  }
+  var newName = document.getElementById("edit-category-name").value.trim();
+  if (!newName) {
+    showMiniStatus(statusEl, "Give the category a name.", "err");
+    return;
+  }
+  var btn = this;
+  btn.disabled = true;
+  var oldLabel = btn.textContent;
+  btn.textContent = "Saving…";
+  showMiniStatus(statusEl, "Saving the change…", "");
+  readThumbFile(document.getElementById("edit-category-image").files[0]).then(function (imageDataUrl) {
+    var body = { slug: slug };
+    // Only send what changed.
+    if (newName !== cat.name) body.new_name = newName;
+    if (imageDataUrl) body.image_base64 = imageDataUrl;
+    if (!body.new_name && !body.image_base64) {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      showMiniStatus(statusEl, "Nothing to change.", "");
+      return;
+    }
+    apiFetch(EDIT_CATEGORY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (resp) { return resp.json(); }).then(function (data) {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      if (data && data.ok) {
+        showMiniStatus(statusEl, "Edit queued — the change will be live in a few minutes.", "ok");
+        document.getElementById("edit-category-image").value = "";
+        document.getElementById("edit-category-image-name").textContent = "";
+        loadCategoryList();
+        fetchLive();
+      } else {
+        showMiniStatus(statusEl, "Could not edit the category: " +
+          escapeHtml((data && data.error) || "the publisher returned an error."), "err");
+      }
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+      showMiniStatus(statusEl, "Could not reach the publisher. Check your connection and try again.", "err");
+    });
+  }).catch(function (msg) {
+    btn.disabled = false;
+    btn.textContent = oldLabel;
+    showMiniStatus(statusEl, msg, "err");
+  });
+});
 
 // ---- Delete a post: TWO-STEP confirm.
 // Step 1 (Delete button) only opens the confirm box — it never posts.
