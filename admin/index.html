@@ -201,6 +201,16 @@
     .admin-section h2{font-size:19px}
     .howto{max-width:820px}
   }
+  /* Wide screens: the panel shell grows so the dashboard uses more of a
+     big monitor instead of leaving huge empty margins. The grids
+     (stats 4-col, admin-grid 3-col, publish-grid 1fr+380px) already
+     stretch to fill the wider shell. */
+  @media (min-width:1920px){
+    .wrap{max-width:1600px}
+  }
+  @media (min-width:2560px){
+    .wrap{max-width:1900px}
+  }
   .live-empty{color:var(--muted);margin:0;font-size:14px}
   .live-recent{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
   .live-recent>b{color:var(--gold-bright);letter-spacing:.04em;font-size:14px}
