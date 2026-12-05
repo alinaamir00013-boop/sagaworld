@@ -45,14 +45,20 @@ button,a{-webkit-tap-highlight-color:transparent}
 .ad-mobile{display:none}
 @media (max-width:767px){.ad-pc{display:none}.ad-mobile{display:block}}
 /* PC side rails: 160x600 skyscraper ads in the empty space beside the
-   1180px content. Hidden below 1560px (no room); fixed so they stay
-   visible while scrolling. */
+   content. Hidden below 1280px (tablet/mobile, no room); fixed so they
+   stay visible while scrolling. User 2026-12-05: rails on EVERY PC
+   screen, big or small — the site adapts so the ads fit: below 1560px
+   the content container narrows (100vw-360px) so the rails never overlap
+   the content. The max() clamp keeps the rails on-screen at any width. */
 .ad-rail{display:none}
-@media (min-width:1560px){
+@media (min-width:1280px){
 .ad-rail{display:block;position:fixed;top:120px;z-index:5}
-.ad-rail-left{left:calc(50% - 766px)}
-.ad-rail-right{right:calc(50% - 766px)}
+.ad-rail-left{left:max(8px,calc(50% - 766px))}
+.ad-rail-right{right:max(8px,calc(50% - 766px))}
 .ad-rail iframe{max-width:160px}
+}
+@media (min-width:1280px) and (max-width:1559px){
+.wrap{max-width:calc(100vw - 360px)}
 }
 @media (min-width:1820px){
 .ad-rail-left{left:calc(50% - 906px)}
