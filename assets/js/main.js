@@ -876,17 +876,19 @@
   // ad sometimes stays blank on first load but appears after a manual
   // page refresh, so retry any native slot that is still empty a few
   // seconds after the page loads. Runs once only.
+  // BUG FIX 2026-12-05: the old "filled" check looked for any non-script
+  // child element — but the native slot ALWAYS contains an empty
+  // <div id="container-KEY">, so the check always said "filled" and the
+  // retry NEVER fired. Now check the container's actual content.
   setTimeout(function(){
     var natives=document.querySelectorAll('.ad-refresh[data-ad-format="native"][data-ad-key]');
     for(var i=0;i<natives.length;i++){
       var n=natives[i];
       var filled=false;
-      var kids=n.childNodes;
-      for(var j=0;j<kids.length;j++){
-        var k=kids[j];
-        if(k.nodeType===1 && k.tagName!=="SCRIPT"){filled=true;break;}
-        if(k.nodeType===3 && k.textContent && k.textContent.trim()){filled=true;break;}
-      }
+      var cont=n.querySelector('[id^="container-"]');
+      if(cont && cont.innerHTML.trim().length>0) filled=true;
+      if(!filled && n.getElementsByTagName("a").length>0) filled=true;
+      if(!filled && n.getElementsByTagName("img").length>0) filled=true;
       if(!filled){
         reloadSlot(n, n.getAttribute("data-ad-key"), n.getAttribute("data-ad-w"), n.getAttribute("data-ad-h"), null);
       }

@@ -53,17 +53,12 @@ button,a{-webkit-tap-highlight-color:transparent}
 .ad-rail{display:none}
 @media (min-width:1280px){
 .ad-rail{display:block;position:fixed;top:72px;z-index:45}
-.ad-rail-left{left:max(0px,calc(50% - 766px))}
-.ad-rail-right{right:max(0px,calc(50% - 766px))}
+.ad-rail-left{left:0}
+.ad-rail-right{right:0}
 .ad-rail iframe{max-width:160px}
 }
 @media (min-width:1280px) and (max-width:1559px){
 .wrap{max-width:calc(100vw - 360px)}
-}
-@media (min-width:1820px){
-.ad-rail-left{left:calc(50% - 906px)}
-.ad-rail-right{right:calc(50% - 906px)}
-.ad-rail iframe{max-width:300px}
 }
 
 /* ---------- header ---------- */
