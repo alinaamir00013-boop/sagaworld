@@ -380,7 +380,7 @@
              required placeholder="Your backup recovery code">
       <label for="forgot-new">New password</label>
       <input type="password" id="forgot-new" autocomplete="new-password"
-             required placeholder="At least 8 characters">
+             required placeholder="At least 12 characters, with letters and numbers">
       <label for="forgot-confirm">Confirm new password</label>
       <input type="password" id="forgot-confirm" autocomplete="new-password"
              required placeholder="Repeat the new password">
@@ -571,7 +571,7 @@
 
       <label for="cp-new">New password</label>
       <input type="password" id="cp-new" autocomplete="new-password"
-             required placeholder="At least 8 characters">
+             required placeholder="At least 12 characters, with letters and numbers">
 
       <label for="cp-confirm">Confirm new password</label>
       <input type="password" id="cp-confirm" autocomplete="new-password"
@@ -1897,6 +1897,12 @@ document.getElementById("form-login").addEventListener("submit", function (ev) {
   });
 });
 
+// New passwords must be at least 12 characters with at least one letter
+// and at least one digit (the server enforces the same rule).
+function strongEnoughPanelPassword(pw) {
+  return pw.length >= 12 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw);
+}
+
 // Forgot password: the backup recovery code (kept safe separately) sets
 // a new password without the old one. The code stays valid afterwards.
 document.getElementById("login-forgot-link").addEventListener("click", function (ev) {
@@ -1922,7 +1928,7 @@ document.getElementById("form-forgot").addEventListener("submit", function (ev) 
   const cf = document.getElementById("forgot-confirm").value;
   const statusEl = document.getElementById("forgot-status");
   if (np !== cf) { showMiniStatus(statusEl, "New passwords do not match.", "err"); return; }
-  if (np.length < 8) { showMiniStatus(statusEl, "New password must be at least 8 characters.", "err"); return; }
+  if (!strongEnoughPanelPassword(np)) { showMiniStatus(statusEl, "New password must be at least 12 characters and include letters and numbers.", "err"); return; }
   const btn = this.querySelector(".submit-btn");
   btn.disabled = true;
   showMiniStatus(statusEl, "Resetting password…", "");
@@ -1966,7 +1972,7 @@ document.getElementById("form-change-password").addEventListener("submit", funct
   const code = document.getElementById("cp-recovery").value.trim();
   const statusEl = document.getElementById("cp-status");
   if (np !== cf) { showMiniStatus(statusEl, "New passwords do not match.", "err"); return; }
-  if (np.length < 8) { showMiniStatus(statusEl, "New password must be at least 8 characters.", "err"); return; }
+  if (!strongEnoughPanelPassword(np)) { showMiniStatus(statusEl, "New password must be at least 12 characters and include letters and numbers.", "err"); return; }
   const btn = form.querySelector(".submit-btn");
   btn.disabled = true;
   const oldLabel = btn.textContent;
