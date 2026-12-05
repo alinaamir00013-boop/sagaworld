@@ -1456,12 +1456,12 @@ document.getElementById("audio-file-custom").addEventListener("change", updateWo
   });
 });
 
-// ---- Custom story: a finished audio upload + the form draft survive
-// a page refresh. The Worker keeps an uploaded audio file for 1 hour,
-// so a saved upload id is only reused while it is still valid.
+// ---- Custom story: a finished audio upload survives a page refresh.
+// The Worker keeps an uploaded audio file for 1 hour, so a saved upload
+// id is only reused while it is still valid. The story form itself is
+// NEVER saved: a refresh always starts with empty boxes.
 var savedAudioUpload = null;
 var AUDIO_CACHE_KEY = "saga_audio_upload";
-var DRAFT_CACHE_KEY = "saga_custom_draft";
 (function restoreCustomState() {
   var saved = loadCached(AUDIO_CACHE_KEY);
   if (saved && (saved.r2Key || saved.uploadId) && saved.name && Date.now() - (saved.at || 0) < 3600000) {
@@ -1471,36 +1471,14 @@ var DRAFT_CACHE_KEY = "saga_custom_draft";
   } else if (saved) {
     try { localStorage.removeItem(AUDIO_CACHE_KEY); } catch (e) {}
   }
-  var draft = loadCached(DRAFT_CACHE_KEY);
-  if (draft) {
-    if (draft.title) document.getElementById("title-custom").value = draft.title;
-    if (draft.category) document.getElementById("category-custom").value = draft.category;
-    if (draft.text) storyText.value = draft.text;
-    updateWordCount();
-  }
+  // Clear any draft saved before this change, so the form starts empty.
+  try { localStorage.removeItem("saga_custom_draft"); } catch (e) {}
 })();
-// Save the draft as the user types, so a refresh never loses the story.
-var draftSaveTimer = null;
-function saveCustomDraft() {
-  clearTimeout(draftSaveTimer);
-  draftSaveTimer = setTimeout(function () {
-    saveCached(DRAFT_CACHE_KEY, {
-      title: document.getElementById("title-custom").value,
-      category: document.getElementById("category-custom").value,
-      text: storyText.value,
-      at: Date.now()
-    });
-  }, 500);
-}
-document.getElementById("title-custom").addEventListener("input", saveCustomDraft);
-storyText.addEventListener("input", saveCustomDraft);
-// A queued story clears its saved audio + draft, so the next story
-// starts clean.
+// A queued story clears its saved audio, so the next story starts clean.
 function clearCustomSaved() {
   savedAudioUpload = null;
   try {
     localStorage.removeItem(AUDIO_CACHE_KEY);
-    localStorage.removeItem(DRAFT_CACHE_KEY);
   } catch (e) {}
 }
 // A newly chosen audio file replaces any saved upload.
