@@ -806,6 +806,14 @@
       var fin=function(){if(!finished){finished=true;if(done)done();}};
       s.onload=fin; s.onerror=fin;
       el.appendChild(s);
+      // Re-create the container div the native script injects into — it
+      // was wiped by innerHTML="" above. Without it the fresh script has
+      // nowhere to render and the slot stays blank. This is why the 6s
+      // retry (and the 60s refresh) never filled the middle blank on
+      // #173, while a manual page refresh did.
+      var c=document.createElement("div");
+      c.id="container-"+key;
+      el.appendChild(c);
       setTimeout(fin, 5000);
       return;
     }
