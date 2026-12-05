@@ -460,12 +460,13 @@
     <div class="mini-status" id="forgot-status" role="status" aria-live="polite"></div>
   </div>
 </div>
-<a class="site-link" href="https://sagaworldstories.com/" target="_blank" rel="noopener" aria-label="Visit Website">&#8599;</a>
-<!-- Panel shell: visible immediately on load (optimistic unlock — no
-     loading screen). The saved-token check runs in the background; if it
-     fails, showLogin() hides this and shows the login overlay. The shell
-     holds no protected data — all data loads via authenticated API calls. -->
-<div class="wrap" id="panel-wrap">
+<a class="site-link" href="https://sagaworldstories.com/" target="_blank" rel="noopener" aria-label="Visit Website" style="display:none">&#8599;</a>
+<!-- Panel shell: starts HIDDEN. It is only revealed when a saved
+     session token exists (synchronous localStorage check in initLogin),
+     so a new browser never sees the panel flash before the login
+     overlay. The shell holds no protected data — all data loads via
+     authenticated API calls. -->
+<div class="wrap" id="panel-wrap" style="display:none">
   <div class="brand">Saga<span>World</span></div>
   <div class="tagline">Every story, a new world &middot; Admin</div>
 
@@ -867,6 +868,8 @@ function showLogin() {
   if (ls) ls.classList.remove("hidden");
   var wrap = document.getElementById("panel-wrap");
   if (wrap) wrap.style.display = "none";
+  var sl = document.querySelector(".site-link");
+  if (sl) sl.style.display = "none";
 }
 function unlockPanel() {
   panelUnlocked = true;
@@ -874,6 +877,8 @@ function unlockPanel() {
   if (ls) ls.classList.add("hidden");
   var wrap = document.getElementById("panel-wrap");
   if (wrap) wrap.style.display = "";
+  var sl = document.querySelector(".site-link");
+  if (sl) sl.style.display = "";
   // Load the panel data now (it was gated while locked).
   renderStats(loadCached("saga_stats_cache"));
   fetchLive(); fetchStats(); loadStoryIndex(); loadCategoryList();
@@ -2437,10 +2442,13 @@ document.getElementById("logout-btn").addEventListener("click", function () {
 });
 
 // ---- Login gate init ----
-// Optimistic unlock: the panel shell is already visible on load (no
-// loading screen). The saved session token is checked in the background:
-// a valid token keeps the panel open (no password asked), an invalid or
-// missing one hides the panel and shows the login screen.
+// No flash in either direction. The panel shell starts HIDDEN in the
+// HTML, and the decision is made synchronously from localStorage (no
+// network needed): if a saved token exists, the panel is revealed at
+// once (direct open, no loading screen); if none exists, ONLY the login
+// overlay shows and the panel is never revealed — so a new browser sees
+// no flash of the panel on any refresh. The saved token is then checked
+// in the background; only a confirmed 401 revokes the session.
 //
 // A transient failure (network error, 8s timeout, server 500) must NEVER
 // log the user out: on a slow connection the token check routinely
@@ -2456,21 +2464,24 @@ function checkSessionOnce() {
 }
 (function initLogin() {
   const t = getPanelToken();
+  // No saved token: show ONLY the login overlay. The panel shell starts
+  // hidden in the HTML and is never revealed on this path, so a new
+  // browser sees no flash of the panel on any refresh.
   if (!t) { showLogin(); return; }
+  // Token present: open the panel at once (direct open, no loading
+  // screen). The check below only ever *revokes* the session, on a
+  // confirmed 401; a transient failure retries once and then trusts the
+  // saved token (the background polls confirm the session, or log out
+  // on a real 401, so a bad token cannot stay open).
+  unlockPanel();
   checkSessionOnce().then(function (status) {
-    if (status === "ok") { unlockPanel(); return; }
+    if (status === "ok") { return; }
     if (status === "unauthorized") { showLogin(); return; }
     // Transient failure: retry once after a short delay.
     setTimeout(function () {
       checkSessionOnce().then(function (status2) {
-        if (status2 === "ok") { unlockPanel(); }
-        else if (status2 === "unauthorized") { showLogin(); }
-        else {
-          // Still unreachable: trust the saved token and open the
-          // panel. The background polls will confirm the session, or
-          // log out on a real 401, so a bad token cannot stay open.
-          unlockPanel();
-        }
+        if (status2 === "unauthorized") { showLogin(); }
+        // "ok" or still transient: stay open (already unlocked).
       });
     }, 2000);
   });
