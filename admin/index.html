@@ -318,6 +318,23 @@
   /* Live password-length gate: red error under a too-short password. */
   .pw-len-err{display:none;margin-top:6px;font-size:13px;color:var(--danger-soft)}
   .pw-len-err.show{display:block}
+  /* Password strength meter (display only) under the new-password fields:
+     coloured fill bar + Low/Medium/Strong label + percentage. It never
+     changes the submit rules — the 8-character length gate and the
+     server policy stay in charge. */
+  .pw-meter{display:none;margin-top:8px}
+  .pw-meter.show{display:block}
+  .pw-meter-track{height:6px;border-radius:3px;background:#2a2521;overflow:hidden}
+  .pw-meter-fill{height:100%;width:0;border-radius:3px;transition:width .2s ease,background-color .2s ease}
+  .pw-meter-row{display:flex;justify-content:space-between;margin-top:5px;font-size:13px}
+  .pw-meter-label{font-weight:700}
+  .pw-meter-pct{color:var(--muted)}
+  .pw-meter.low .pw-meter-fill{background:#e5484d}
+  .pw-meter.low .pw-meter-label{color:#e5484d}
+  .pw-meter.medium .pw-meter-fill{background:#f5a623}
+  .pw-meter.medium .pw-meter-label{color:#f5a623}
+  .pw-meter.strong .pw-meter-fill{background:#46a758}
+  .pw-meter.strong .pw-meter-label{color:#46a758}
   /* A button held disabled by the length gate is not loading — show the
      not-allowed cursor instead of the in-flight wait cursor. */
   #form-login .submit-btn:disabled,#form-forgot .submit-btn:disabled,
@@ -390,6 +407,10 @@
       <input type="password" id="forgot-new" autocomplete="new-password"
              required placeholder="At least 8 characters, with letters and numbers">
       <p class="pw-len-err" id="forgot-pw-err">Password must be at least 8 characters</p>
+      <div class="pw-meter" id="forgot-pw-meter">
+        <div class="pw-meter-track"><div class="pw-meter-fill"></div></div>
+        <div class="pw-meter-row"><span class="pw-meter-label"></span><span class="pw-meter-pct"></span></div>
+      </div>
       <label for="forgot-confirm">Confirm new password</label>
       <input type="password" id="forgot-confirm" autocomplete="new-password"
              required placeholder="Repeat the new password">
@@ -582,6 +603,10 @@
       <input type="password" id="cp-new" autocomplete="new-password"
              required placeholder="At least 8 characters, with letters and numbers">
       <p class="pw-len-err" id="cp-pw-err">Password must be at least 8 characters</p>
+      <div class="pw-meter" id="cp-pw-meter">
+        <div class="pw-meter-track"><div class="pw-meter-fill"></div></div>
+        <div class="pw-meter-row"><span class="pw-meter-label"></span><span class="pw-meter-pct"></span></div>
+      </div>
 
       <label for="cp-confirm">Confirm new password</label>
       <input type="password" id="cp-confirm" autocomplete="new-password"
@@ -1897,6 +1922,53 @@ function bindPwLengthGate(inputId, errId, formId) {
 var gateLoginPw = bindPwLengthGate("login-password", "login-pw-err", "form-login");
 var gateForgotPw = bindPwLengthGate("forgot-new", "forgot-pw-err", "form-forgot");
 var gateChangePw = bindPwLengthGate("cp-new", "cp-pw-err", "form-change-password");
+// Password strength meter (display only) under the new-password fields,
+// like the big websites: coloured fill bar + Low/Medium/Strong label +
+// percentage, live on every keystroke. It NEVER changes the submit
+// rules — the 8-character length gate and the server policy stay in
+// charge, so a "Low" password that meets the policy is still submittable.
+// Score 0-100: length (8-11: 20, 12-15: 30, 16+: 40, under 8: 2/char)
+// + 15 each for lowercase, uppercase, digits, symbols. Thresholds:
+// 0-39 Low (red), 40-69 Medium (amber), 70-100 Strong (green).
+function pwStrengthScore(pw) {
+  var score = 0;
+  var len = pw.length;
+  if (len >= 16) score += 40;
+  else if (len >= 12) score += 30;
+  else if (len >= 8) score += 20;
+  else score += len * 2;
+  if (/[a-z]/.test(pw)) score += 15;
+  if (/[A-Z]/.test(pw)) score += 15;
+  if (/[0-9]/.test(pw)) score += 15;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 15;
+  return Math.min(100, score);
+}
+function bindPwStrengthMeter(inputId, meterId) {
+  var input = document.getElementById(inputId);
+  var meter = document.getElementById(meterId);
+  var fill = meter.querySelector(".pw-meter-fill");
+  var label = meter.querySelector(".pw-meter-label");
+  var pct = meter.querySelector(".pw-meter-pct");
+  function update() {
+    var pw = input.value;
+    if (!pw.length) { meter.classList.remove("show"); return; }
+    var score = pwStrengthScore(pw);
+    var level = score < 40 ? "low" : (score < 70 ? "medium" : "strong");
+    var text = level === "low" ? "Low" : (level === "medium" ? "Medium" : "Strong");
+    meter.classList.add("show");
+    meter.classList.remove("low", "medium", "strong");
+    meter.classList.add(level);
+    fill.style.width = score + "%";
+    label.textContent = text;
+    pct.textContent = score + "%";
+  }
+  input.addEventListener("input", update);
+  input.addEventListener("change", update);
+  update();
+  return update;
+}
+var meterForgotPw = bindPwStrengthMeter("forgot-new", "forgot-pw-meter");
+var meterChangePw = bindPwStrengthMeter("cp-new", "cp-pw-meter");
 
 document.getElementById("form-login").addEventListener("submit", function (ev) {
   ev.preventDefault();
@@ -1978,6 +2050,7 @@ document.getElementById("form-forgot").addEventListener("submit", function (ev) 
       showMiniStatus(statusEl, "Password reset — log in with your new password.", "ok");
       document.getElementById("form-forgot").reset();
       gateForgotPw();
+      meterForgotPw();
       document.getElementById("form-forgot").style.display = "none";
       document.getElementById("form-login").style.display = "";
       document.getElementById("login-forgot-link").style.display = "";
@@ -2027,6 +2100,7 @@ document.getElementById("form-change-password").addEventListener("submit", funct
       showMiniStatus(statusEl, "Password changed. Every other browser and device is now logged out — this browser stays logged in.", "ok");
       form.reset();
       gateChangePw();
+      meterChangePw();
     } else if (out.status === 401) {
       showMiniStatus(statusEl, "Your session ended — please log in again and retry.", "err");
     } else {
