@@ -579,7 +579,7 @@
    activates once the Worker URL is set in push/config.json and the site is
    regenerated. No follower count is ever shown anywhere. */
 (function () {
-  var PUSH_WORKER_URL = "https://sagaworld-push.blovedapp100.workers.dev";
+  var PUSH_WORKER_URL = "https://api.sagaworldstories.com";
   var PUSH_VAPID_PUBLIC_KEY = "BNgU7XGMlfaRP9QlpCLKnljlDhlIXJ-tjd3gbDSXqanvVqziCxzfLQKvbfAH33Cn4Uki_wnTCiM69kUVQETEZbs";
   var PUSH_CONFIGURED = PUSH_WORKER_URL && PUSH_WORKER_URL.indexOf("REPLACE-WITH-YOUR-SUBDOMAIN") === -1;
   var FOLLOW_KEY = "sagaworld-follow-v1";
