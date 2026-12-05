@@ -1,6 +1,5 @@
 // SagaWorld service worker — Web Push only (no caching, no offline shell).
-// Scope: / (this file lives at the site root). Registered by main.js when a
-// reader taps Follow. The Worker (sagaworld-push) sends JSON payloads:
+// Push notifications carry JSON payloads:
 //   {title, body, url, tag}  — tag is the story slug, so a re-send replaces
 //   the earlier notification instead of stacking a second one.
 self.addEventListener("push", (event) => {
