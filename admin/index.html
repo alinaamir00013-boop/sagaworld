@@ -315,6 +315,13 @@
   .mini-status.show{display:block}
   .mini-status.ok{color:var(--gold)}
   .mini-status.err{color:var(--danger-soft)}
+  /* Live password-length gate: red error under a too-short password. */
+  .pw-len-err{display:none;margin-top:6px;font-size:13px;color:var(--danger-soft)}
+  .pw-len-err.show{display:block}
+  /* A button held disabled by the length gate is not loading — show the
+     not-allowed cursor instead of the in-flight wait cursor. */
+  #form-login .submit-btn:disabled,#form-forgot .submit-btn:disabled,
+  #form-change-password .submit-btn:disabled{cursor:not-allowed}
   /* Delete-a-category list: one row per category, delete icon beside the name */
   .cat-list{margin-top:6px}
   .cat-row{display:flex;align-items:center;gap:10px;padding:10px 6px;
@@ -370,7 +377,8 @@
       <label for="login-password">Password</label>
       <input type="password" id="login-password" autocomplete="current-password"
              required placeholder="Your admin password">
-      <button type="submit" class="submit-btn">Log in</button>
+      <p class="pw-len-err" id="login-pw-err">Password must be at least 8 characters</p>
+      <button type="submit" class="submit-btn" disabled>Log in</button>
     </form>
     <div class="mini-status" id="login-status" role="status" aria-live="polite"></div>
     <p class="login-forgot"><a href="#" id="login-forgot-link">Forgot password?</a></p>
@@ -381,10 +389,11 @@
       <label for="forgot-new">New password</label>
       <input type="password" id="forgot-new" autocomplete="new-password"
              required placeholder="At least 8 characters, with letters and numbers">
+      <p class="pw-len-err" id="forgot-pw-err">Password must be at least 8 characters</p>
       <label for="forgot-confirm">Confirm new password</label>
       <input type="password" id="forgot-confirm" autocomplete="new-password"
              required placeholder="Repeat the new password">
-      <button type="submit" class="submit-btn">Reset password</button>
+      <button type="submit" class="submit-btn" disabled>Reset password</button>
       <p class="login-forgot"><a href="#" id="forgot-back-link">Back to login</a></p>
     </form>
     <div class="mini-status" id="forgot-status" role="status" aria-live="polite"></div>
@@ -572,6 +581,7 @@
       <label for="cp-new">New password</label>
       <input type="password" id="cp-new" autocomplete="new-password"
              required placeholder="At least 8 characters, with letters and numbers">
+      <p class="pw-len-err" id="cp-pw-err">Password must be at least 8 characters</p>
 
       <label for="cp-confirm">Confirm new password</label>
       <input type="password" id="cp-confirm" autocomplete="new-password"
@@ -581,7 +591,7 @@
       <input type="text" id="cp-recovery" autocomplete="off"
              required placeholder="Your backup recovery code">
 
-      <button type="submit" class="submit-btn">Change password</button>
+      <button type="submit" class="submit-btn" disabled>Change password</button>
     </form>
     <div class="mini-status" id="cp-status" role="status" aria-live="polite"></div>
     <button type="button" class="logout-btn" id="logout-btn">Log out</button>
@@ -1865,6 +1875,29 @@ document.getElementById("confirm-purge-records-yes").addEventListener("click", f
 // No sign-up anywhere — the password is set server-side; this page only
 // ever asks for it. A successful login saves the session token (30 days)
 // in localStorage, so reopening the panel does not ask again.
+// Live password-length gate: a password shorter than 8 characters shows
+// a red error under the field and keeps that form's submit button
+// disabled. Length only — letters/digits are still checked on submit
+// (strongEnoughPanelPassword) and by the server.
+function bindPwLengthGate(inputId, errId, formId) {
+  var input = document.getElementById(inputId);
+  var err = document.getElementById(errId);
+  var btn = document.querySelector("#" + formId + " .submit-btn");
+  function check() {
+    var tooShort = input.value.length < 8;
+    err.classList.toggle("show", tooShort);
+    btn.disabled = tooShort;
+    return !tooShort;
+  }
+  input.addEventListener("input", check);
+  input.addEventListener("change", check);
+  check();
+  return check;
+}
+var gateLoginPw = bindPwLengthGate("login-password", "login-pw-err", "form-login");
+var gateForgotPw = bindPwLengthGate("forgot-new", "forgot-pw-err", "form-forgot");
+var gateChangePw = bindPwLengthGate("cp-new", "cp-pw-err", "form-change-password");
+
 document.getElementById("form-login").addEventListener("submit", function (ev) {
   ev.preventDefault();
   const pw = document.getElementById("login-password").value;
@@ -1880,10 +1913,11 @@ document.getElementById("form-login").addEventListener("submit", function (ev) {
   }).then(function (resp) {
     return resp.json().then(function (data) { return { status: resp.status, data: data }; });
   }).then(function (out) {
-    btn.disabled = false;
+    gateLoginPw();
     if (out.data && out.data.ok && out.data.token) {
       setPanelToken(out.data.token);
       document.getElementById("login-password").value = "";
+      gateLoginPw();
       showMiniStatus(statusEl, "", "");
       unlockPanel();
     } else if (out.status === 429) {
@@ -1892,7 +1926,7 @@ document.getElementById("form-login").addEventListener("submit", function (ev) {
       showMiniStatus(statusEl, "Wrong password — try again.", "err");
     }
   }).catch(function () {
-    btn.disabled = false;
+    gateLoginPw();
     showMiniStatus(statusEl, "Could not reach the server. Check your connection and try again.", "err");
   });
 });
@@ -1939,10 +1973,11 @@ document.getElementById("form-forgot").addEventListener("submit", function (ev) 
   }).then(function (resp) {
     return resp.json().then(function (data) { return { status: resp.status, data: data }; });
   }).then(function (out) {
-    btn.disabled = false;
+    gateForgotPw();
     if (out.data && out.data.ok) {
       showMiniStatus(statusEl, "Password reset — log in with your new password.", "ok");
       document.getElementById("form-forgot").reset();
+      gateForgotPw();
       document.getElementById("form-forgot").style.display = "none";
       document.getElementById("form-login").style.display = "";
       document.getElementById("login-forgot-link").style.display = "";
@@ -1951,7 +1986,7 @@ document.getElementById("form-forgot").addEventListener("submit", function (ev) 
         escapeHtml((out.data && out.data.error) || "wrong recovery code."), "err");
     }
   }).catch(function () {
-    btn.disabled = false;
+    gateForgotPw();
     showMiniStatus(statusEl, "Could not reach the server. Check your connection and try again.", "err");
   });
 });
@@ -1985,12 +2020,13 @@ document.getElementById("form-change-password").addEventListener("submit", funct
   }).then(function (resp) {
     return resp.json().then(function (data) { return { status: resp.status, data: data }; });
   }).then(function (out) {
-    btn.disabled = false;
+    gateChangePw();
     btn.textContent = oldLabel;
     if (out.data && out.data.ok) {
       if (out.data.token) setPanelToken(out.data.token);
       showMiniStatus(statusEl, "Password changed. Every other browser and device is now logged out — this browser stays logged in.", "ok");
       form.reset();
+      gateChangePw();
     } else if (out.status === 401) {
       showMiniStatus(statusEl, "Your session ended — please log in again and retry.", "err");
     } else {
@@ -1998,7 +2034,7 @@ document.getElementById("form-change-password").addEventListener("submit", funct
         escapeHtml((out.data && out.data.error) || "check the old password and recovery code."), "err");
     }
   }).catch(function () {
-    btn.disabled = false;
+    gateChangePw();
     btn.textContent = oldLabel;
     showMiniStatus(statusEl, "Could not reach the server. Check your connection and try again.", "err");
   });
