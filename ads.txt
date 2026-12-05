@@ -1,0 +1,5 @@
+# ads.txt — SagaWorld
+# To activate: sign up at adsense.google.com, get your publisher ID
+# (pub-XXXXXXXXXXXXXXXX), then uncomment the line below and replace
+# pub-XXXXXXXXXXXXXXXX with your real ID. The active line is:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
