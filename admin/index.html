@@ -777,6 +777,28 @@ function getPanelToken() {
 function setPanelToken(t) {
   try { if (t) localStorage.setItem(SESSION_KEY, t); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* private mode — ignore */ }
 }
+
+// ---- Panel device ID (login lockout) ----
+// A random per-browser ID, stored in localStorage. It holds no personal
+// info — just a random UUID. It is sent with every login request so the
+// server's lockout follows this browser even if the IP changes (new
+// network / VPN). A new browser has no stored ID, so it gets its own.
+// If storage or crypto is unavailable, it returns "" and the login
+// proceeds without a device ID (the IP lockout still applies).
+const DEVICE_KEY = "saga_device_id";
+function getPanelDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_KEY) || "";
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) {
+      const b = new Uint8Array(16);
+      crypto.getRandomValues(b);
+      const hex = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+      id = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20, 32);
+      try { localStorage.setItem(DEVICE_KEY, id); } catch (e) { /* private mode — ignore */ }
+    }
+    return id;
+  } catch (e) { return ""; }
+}
 function authHeaders(extra) {
   const h = Object.assign({}, extra || {});
   const t = getPanelToken();
@@ -2093,10 +2115,11 @@ document.getElementById("form-login").addEventListener("submit", function (ev) {
   const btn = this.querySelector(".submit-btn");
   btn.disabled = true;
   showMiniStatus(statusEl, "Logging in…", "");
+  const devId = getPanelDeviceId();
   fetch(LOGIN_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: pw })
+    headers: { "Content-Type": "application/json", "X-Device-Id": devId },
+    body: JSON.stringify({ password: pw, device_id: devId })
   }).then(function (resp) {
     return resp.json().then(function (data) { return { status: resp.status, data: data }; });
   }).then(function (out) {
