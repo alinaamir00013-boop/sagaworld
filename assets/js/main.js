@@ -839,7 +839,6 @@
     if(sideSpace<=0)sideSpace=w;
     var maxScale=sideSpace/w;
     if(scale>maxScale)scale=maxScale;
-    if(scale<1)scale=1;
     var isRight=el.classList.contains("ad-rail-right");
     var tries=0;
     var iv=setInterval(function(){
