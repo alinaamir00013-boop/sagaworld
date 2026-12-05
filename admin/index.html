@@ -1000,6 +1000,15 @@ function slugify(s) {
   return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
+// Kind label for a queued/building task (admin ops carry a kind;
+// a story publish has none and shows with no label).
+function kindLabel(kind) {
+  if (kind === "category") return "Category";
+  if (kind === "edit-category") return "Edit category";
+  if (kind === "delete") return "Delete post";
+  if (kind === "delete-category") return "Delete category";
+  return "";
+}
 function renderLive() {
   if (!liveData) {
     liveBox.innerHTML = '<p class="live-empty">—</p>';
@@ -1013,9 +1022,11 @@ function renderLive() {
   if (liveData.building) {
     const b = liveData.building;
     const started = Date.parse(b.started_at || "") || now;
+    const bKind = kindLabel(b.kind);
     html += '<div class="live-row building"><b>Building now</b> &mdash; ' +
+      (bKind ? escapeHtml(bKind) + ": " : "") +
       escapeHtml(b.title || b.slug) +
-      (b.category ? ' <span class="live-cat">(' + escapeHtml(b.category) + ')</span>' : "") +
+      (b.category && b.category !== b.title ? ' <span class="live-cat">(' + escapeHtml(b.category) + ')</span>' : "") +
       ' <span class="live-timer" data-since="' + started + '">' +
       fmtElapsed(now - started) + "</span>";
     // Real build progress, straight from the server on every poll —
@@ -1045,21 +1056,25 @@ function renderLive() {
       return !isNaN(failedAt) && failedAt >= req;
     });
     if (failedRec) {
+      const pKind = kindLabel(p.kind);
       html += '<div class="live-row failed"><b>Failed</b> &mdash; ' +
+        (pKind ? escapeHtml(pKind) + ": " : "") +
         escapeHtml(p.title || p.slug) +
-        (p.category ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
+        (p.category && p.category !== p.title ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
         " &mdash; will retry automatically" +
         ' <span class="live-time">' + fmtTime(failedRec.at || "") + "</span></div>";
       return;
     }
+    const pKind = kindLabel(p.kind);
     html += '<div class="live-row queued"><b>Queued</b> &mdash; ' +
+      (pKind ? escapeHtml(pKind) + ": " : "") +
       escapeHtml(p.title || p.slug) +
-      (p.category ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
+      (p.category && p.category !== p.title ? ' <span class="live-cat">(' + escapeHtml(p.category) + ')</span>' : "") +
       ' <span class="live-timer" data-since="' + req + '">' +
       fmtElapsed(now - req) + "</span></div>";
   });
   if (!liveData.building && !(liveData.pending || []).length) {
-    html += '<p class="live-empty">No stories publishing right now.</p>';
+    html += '<p class="live-empty">No tasks running right now.</p>';
   }
   const recent = liveData.recent || [];
   if (recent.length) {
