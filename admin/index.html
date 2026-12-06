@@ -11,7 +11,9 @@
   :root{--bg:#141210;--surface:#1d1a17;--surface-2:#241f1b;--surface-3:#211d1a;
         --line:#2e2a26;--line-soft:rgba(201,162,39,.14);
         --crimson:#c1272d;--crimson-deep:#a81f24;
-        --gold:#c9a227;--gold-bright:#f5e6b8;--gold-dim:#a89a6d;--gold-soft:#bfa860;
+        --gold:#c9a227;--gold-bright:#f5e6b8;--gold-dim:#a89a6d;--gold-soft:#b39a58;
+        --gold-shine:linear-gradient(180deg,#f2d67e,#c9a227 55%,#9c7c14);
+        --gold-soft-shine:linear-gradient(180deg,#dcc37c,#b39a58 55%,#8a743c);
         --text:#f2ede6;--muted:#b3a99c;--danger-soft:#ff9a9e}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
@@ -429,6 +431,14 @@
        border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
   .logout-btn:hover{background:#3a352f;box-shadow:inset 0 0 0 1px var(--line)}
   .logout-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  /* premium gold shine — main box texts (brighter metallic gold) */
+  .live h2,.live-recent>b,.admin-section h2,.admin-grid::before,.tab span{
+       background:var(--gold-shine);-webkit-background-clip:text;background-clip:text;
+       -webkit-text-fill-color:transparent;color:transparent}
+  /* premium gold shine — inner labels (a bit lower, softer metallic gold) */
+  label{background:var(--gold-soft-shine);-webkit-background-clip:text;background-clip:text;
+       -webkit-text-fill-color:transparent;color:transparent}
+  label .hint{-webkit-text-fill-color:var(--muted);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -522,8 +532,8 @@
 
   <div class="publish-main">
   <div class="tabs" role="tablist">
-    <button type="button" class="tab active" id="tab-social" data-tab="social" role="tab">Social media link</button>
-    <button type="button" class="tab" id="tab-custom" data-tab="custom" role="tab">Custom story</button>
+    <button type="button" class="tab active" id="tab-social" data-tab="social" role="tab"><span>Social media link</span></button>
+    <button type="button" class="tab" id="tab-custom" data-tab="custom" role="tab"><span>Custom story</span></button>
   </div>
 
   <div class="tab-panel active" id="panel-social">
