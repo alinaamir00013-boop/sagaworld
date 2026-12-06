@@ -8,21 +8,21 @@
 <link rel="icon" type="image/png" sizes="512x512" href="../favicon.png?v=6">
 <title>Post a Story — SagaWorld Admin</title>
 <style>
-  :root{--bg:#ffffff;--surface:#ffffff;--surface-2:#f7f4ef;--surface-3:#efe9e0;
-        --line:#d3c9b8;--line-soft:rgba(201,162,39,.14);
-        --crimson:#c1272d;--crimson-deep:#a81f24;
-        --gold:#c9a227;--gold-bright:#a8842a;--gold-dim:#8a7f62;
-        --text:#1a1714;--muted:#5a4f42;--danger-soft:#c1272d}
+  :root{--bg:#ffffff;--surface:#ffffff;--surface-2:#f5f5f5;--surface-3:#f5f5f5;
+        --line:#cccccc;--line-soft:rgba(0,0,0,.08);
+        --crimson:#000000;--crimson-deep:#000000;
+        --gold:#000000;--gold-bright:#000000;--gold-dim:#555555;
+        --text:#000000;--muted:#333333;--danger-soft:#000000}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
        line-height:1.55;border-top:2px solid var(--gold)}
-  /* Premium custom scrollbar — SagaWorld gold on light, every browser. */
-  html{scrollbar-width:thin;scrollbar-color:#c9a227 #f0ece6}
+  /* Premium custom scrollbar — SagaWorld black on light, every browser. */
+  html{scrollbar-width:thin;scrollbar-color:#000000 #f0ece6}
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-track{background:#f0ece6}
-  ::-webkit-scrollbar-thumb{background:#c9a227;border-radius:8px;border:2px solid #f0ece6}
-  ::-webkit-scrollbar-thumb:hover{background:#e3c766}
+  ::-webkit-scrollbar-thumb{background:#000000;border-radius:8px;border:2px solid #f0ece6}
+  ::-webkit-scrollbar-thumb:hover{background:#333333}
   /* Mobile + tablet: no scrollbar at all — the page still scrolls, the
      bar is just hidden. PC keeps the gold scrollbar. */
   @media (max-width:1024px){
@@ -35,9 +35,9 @@
   .brand span{color:var(--text)}
   .site-link{position:absolute;top:12px;right:12px;display:flex;align-items:center;justify-content:center;
        width:34px;height:34px;color:var(--gold);text-decoration:none;font-size:18px;line-height:1;
-       border:1px solid rgba(201,162,39,.45);border-radius:50%;
-       background:rgba(201,162,39,.06)}
-  .site-link:hover{background:rgba(201,162,39,.12);box-shadow:inset 0 0 0 1px var(--gold)}
+       border:1px solid rgba(0,0,0,.35);border-radius:50%;
+       background:rgba(0,0,0,.04)}
+  .site-link:hover{background:rgba(0,0,0,.06);box-shadow:inset 0 0 0 1px var(--gold)}
   .tagline{color:var(--muted);margin:6px 0 20px;font-size:13px;letter-spacing:.18em;
            text-transform:uppercase}
   h1{font-size:24px;margin:0 0 6px;letter-spacing:.01em}
@@ -69,7 +69,7 @@
   .hint{font-weight:400;color:var(--muted);font-size:13px;
        letter-spacing:0;text-transform:none}
   input[type=url],input[type=text],input[type=password],select,textarea{width:100%;padding:12px;
-       font-size:15px;color:var(--text);background:#f4f1ea;border:1px solid var(--line);
+       font-size:15px;color:var(--text);background:#f5f5f5;border:1px solid var(--line);
        border-radius:8px;font-family:inherit;
        box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
   textarea{min-height:340px;line-height:1.6;resize:vertical}
@@ -99,12 +99,12 @@
   .status{margin-top:18px;padding:14px 16px;border-radius:8px;display:none;
           border:1px solid var(--line);background:#ffffff}
   .status.show{display:block}
-  .status.ok{border-color:var(--gold);background:rgba(201,162,39,.07)}
+  .status.ok{border-color:var(--gold);background:rgba(0,0,0,.05)}
   .status.err{border-color:var(--crimson);background:rgba(193,39,45,.09)}
   .status a{color:var(--gold);font-weight:700}
   /* Premium live-status card — gold top edge + charcoal gradient, like
      the Recent box below it; row dividers in the same gold tint. */
-  .live{margin:0 0 22px;padding:18px;background:linear-gradient(180deg,#ffffff 0%,#f7f4ef 100%);
+  .live{margin:0 0 22px;padding:18px;background:linear-gradient(180deg,#ffffff 0%,#f5f5f5 100%);
         border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px}
   .live h2{font-size:15px;margin:0 0 10px;color:var(--gold-bright);letter-spacing:.04em}
   .live h2 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
@@ -128,7 +128,7 @@
      big gold numerals, minimal labels; same charcoal/gold premium card
      as the Live status card. Values come from GET /stats only. */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px}
-  .stat-box{background:linear-gradient(180deg,#ffffff 0%,#f7f4ef 100%);
+  .stat-box{background:linear-gradient(180deg,#ffffff 0%,#f5f5f5 100%);
        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px;
        padding:12px 4px 10px;text-align:center;min-width:0}
   .stat-num{font-size:22px;font-weight:800;color:var(--gold-bright);
@@ -184,7 +184,7 @@
     .stat-box{padding:20px 10px 16px;border-top:3px solid var(--gold)}
     .stat-num{font-size:36px}
     .stat-label{font-size:12px;letter-spacing:.1em}
-    .stat-box:last-child{background:linear-gradient(180deg,rgba(201,162,39,.18) 0%,#f7f4ef 100%)}
+    .stat-box:last-child{background:linear-gradient(180deg,rgba(0,0,0,.06) 0%,#f5f5f5 100%)}
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .live{grid-column:2;grid-row:1;position:sticky;top:24px;padding:22px}
@@ -224,7 +224,7 @@
      and a bottom fade so the user can tell there is more to scroll. */
   .live-recent-scroll{position:relative;max-height:110px;overflow-y:auto;margin-top:6px;
         border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:8px;
-        background:linear-gradient(180deg,#ffffff 0%,#f7f4ef 100%);
+        background:linear-gradient(180deg,#ffffff 0%,#f5f5f5 100%);
         scrollbar-width:none;-ms-overflow-style:none}
   .live-recent-scroll::-webkit-scrollbar{width:0;height:0;display:none}
   .live-recent-scroll::-webkit-scrollbar-thumb{background:transparent;border:0}
@@ -238,7 +238,7 @@
   .csel{position:relative}
   .csel>select{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .csel-btn{position:relative;display:block;width:100%;text-align:left;padding:12px 36px 12px 12px;
-    font-size:15px;font-family:inherit;color:var(--text);background:#f4f1ea;
+    font-size:15px;font-family:inherit;color:var(--text);background:#f5f5f5;
     border:1px solid var(--line);border-radius:8px;cursor:pointer;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.05);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -257,12 +257,12 @@
   .csel-list::-webkit-scrollbar-track{background:transparent;border:0}
   .csel.open .csel-list{display:block}
   .csel-opt{padding:10px 12px;cursor:pointer;font-size:15px;color:var(--text)}
-  .csel-opt:hover,.csel-opt.sel{background:rgba(201,162,39,.16)}
+  .csel-opt:hover,.csel-opt.sel{background:rgba(0,0,0,.08)}
   .live-recent .live-recent-scroll ul{margin:0;padding:4px 8px;list-style:none;font-size:14px}
   .live-recent .live-recent-scroll li{margin:0;padding:7px 6px;
-        border-top:1px solid rgba(201,162,39,.12)}
+        border-top:1px solid rgba(0,0,0,.08)}
   .live-recent .live-recent-scroll li:first-child{border-top:0}
-  .live-recent .live-recent-scroll li:hover{background:rgba(201,162,39,.06);border-radius:6px}
+  .live-recent .live-recent-scroll li:hover{background:rgba(0,0,0,.04);border-radius:6px}
   .live-recent .live-recent-scroll a{color:var(--gold-bright);font-weight:700}
   .live-recent .live-recent-scroll .live-time{color:var(--gold-dim)}
   .live-recent-scroll::after{content:"";position:sticky;bottom:0;z-index:1;display:block;
@@ -364,7 +364,7 @@
   .cat-row{display:flex;align-items:center;gap:10px;padding:10px 6px;
        border-top:1px solid var(--line);border-radius:6px}
   .cat-row:first-child{border-top:0}
-  .cat-row:hover{background:rgba(201,162,39,.05)}
+  .cat-row:hover{background:rgba(0,0,0,.04)}
   .cat-name{flex:1;font-size:15px;color:var(--text)}
   .cat-empty{color:var(--muted);font-size:14px;margin:0}
   .icon-btn{flex:0 0 auto;width:34px;height:34px;padding:0;display:flex;
