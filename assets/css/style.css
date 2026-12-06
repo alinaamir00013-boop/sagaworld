@@ -80,7 +80,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .brand-text{display:flex;flex-direction:column}
 .wordmark{font-family:var(--serif);font-size:28px;font-weight:900;letter-spacing:.02em;line-height:1;white-space:nowrap;filter:drop-shadow(0 2px 8px rgba(0,0,0,.18))}
 .wm-saga{background:none;color:#000000}
-.wm-world{color:var(--ink);letter-spacing:.02em}
+.wm-world{font-family:var(--display);font-weight:800;color:var(--crimson);letter-spacing:.01em}
 .tagline{display:block;font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-top:5px;white-space:nowrap}
 .main-nav{display:flex;gap:4px;margin-left:auto}
 .main-nav a{padding:8px 13px;border-radius:999px;font-size:15px;color:var(--muted);font-weight:600}
