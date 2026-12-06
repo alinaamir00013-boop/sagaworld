@@ -340,7 +340,7 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
 /* ---------- v9: sticky audio player — pinned just under the site header
    while the visitor scrolls (top is measured in JS: the header is 70px on
    desktop and a two-row ~92px bar at <=1024px, hidden in focus mode). ---------- */
-.audio-sticky{position:sticky;top:70px;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid rgba(20,18,16,.13);border-bottom:1px solid rgba(20,18,16,.13);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.audio-sticky{position:sticky;top:70px;z-index:40;background:rgba(245,243,238,.97);backdrop-filter:blur(12px);border-top:1px solid rgba(20,18,16,.13);border-bottom:1px solid rgba(20,18,16,.13);box-shadow:0 10px 30px rgba(0,0,0,.12)}
 /* v9.4: the reading-tools row (A-/A+/Focus/Follow) sticks directly under
    the player — but ONLY while the audio is playing (body.audio-playing,
    set by apSetPlaying). Paused/stopped/finished: the row scrolls away;
