@@ -113,6 +113,13 @@
   @keyframes live-dot-blink{0%,100%{opacity:1}50%{opacity:.15}}
   .live-row{padding:9px 0;border-top:1px solid var(--line-soft);font-size:14px}
   .live-row:first-of-type{border-top:0}
+  /* Recent box — its own card below the Live-status card, same gold top
+     edge + charcoal gradient. The Recent list lives here now, NOT inside
+     the Live-status card. */
+  .recent-box{margin:0 0 22px;padding:18px;background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
+        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px}
+  .recent-box .live-recent{margin-top:0;border-top:0;padding-top:0}
+  .recent-box .live-recent>b{font-size:15px}
   .live-row.building b{color:var(--gold)}
   .live-row.failed b{color:var(--crimson)}
   .live-cat{color:var(--muted)}
@@ -166,6 +173,7 @@
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .live{grid-column:2;grid-row:1}
+    .publish-grid .recent-box{grid-column:2;grid-row:2}
     .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
     .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
     .admin-grid #section-edit-category{grid-column:1 / -1;grid-row:4}
@@ -189,6 +197,8 @@
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .live{grid-column:2;grid-row:1;position:sticky;top:24px;padding:22px}
     .publish-grid .live h2{font-size:16px}
+    .publish-grid .recent-box{grid-column:2;grid-row:2;padding:22px}
+    .publish-grid .recent-box .live-recent>b{font-size:16px}
     form{padding:30px 28px}
     .admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start;margin-top:8px}
     .admin-grid::before{content:"Manage your site";grid-column:1 / -1;
@@ -485,6 +495,8 @@
     <h2><span class="dot"></span>Live publishing status</h2>
     <div id="live-status-body"><p class="live-empty">—</p></div>
   </div>
+
+  <div class="recent-box" id="recent-box"></div>
 
   <div class="publish-main">
   <div class="tabs" role="tablist">
@@ -1010,8 +1022,10 @@ function kindLabel(kind) {
   return "";
 }
 function renderLive() {
+  const recentBox = document.getElementById("recent-box");
   if (!liveData) {
     liveBox.innerHTML = '<p class="live-empty">—</p>';
+    if (recentBox) recentBox.style.display = "none";
     return;
   }
   const now = Date.now();
@@ -1076,37 +1090,43 @@ function renderLive() {
   if (!liveData.building && !(liveData.pending || []).length) {
     html += '<p class="live-empty">No tasks running right now.</p>';
   }
+  // Recent goes in its OWN card below the Live-status card (not inside it).
+  let recentHtml = "";
   const recent = liveData.recent || [];
   if (recent.length) {
-    html += '<div class="live-recent"><b>Recent</b><div class="live-recent-scroll"><ul>';
+    recentHtml += '<div class="live-recent"><b>Recent</b><div class="live-recent-scroll"><ul>';
     recent.forEach(function (r) {
       if (r.state === "published") {
         const link = r.url || (SITE_URL + "/stories/" + r.slug + ".html");
-        html += "<li>Published &mdash; " +
+        recentHtml += "<li>Published &mdash; " +
           '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.title || r.slug) + "</a>" +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "");
-        html += "</li>";
+        recentHtml += "</li>";
       } else if (r.state === "created") {
         const catSlug = r.slug || slugify(r.name || r.category || "");
         const link = r.url || (SITE_URL + "/categories/" + catSlug + ".html");
-        html += "<li>Created &mdash; " +
+        recentHtml += "<li>Created &mdash; " +
           '<a href="' + escapeHtml(link) + '">' + escapeHtml(r.name || r.category || catSlug) + "</a>" +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") + "</li>";
       } else if (r.state === "deleted") {
-        html += "<li>Deleted &mdash; " + escapeHtml(r.title || r.slug || r.name || "") +
+        recentHtml += "<li>Deleted &mdash; " + escapeHtml(r.title || r.slug || r.name || "") +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") +
           (r.detail ? '<br><span class="live-detail">' + escapeHtml(r.detail) + "</span>" : "") +
           "</li>";
       } else {
-        html += "<li>Failed &mdash; " + escapeHtml(r.title || r.slug) +
+        recentHtml += "<li>Failed &mdash; " + escapeHtml(r.title || r.slug) +
           (r.at ? ' <span class="live-time">' + fmtTime(r.at) + "</span>" : "") +
           (r.detail ? '<br><span class="live-detail">' + escapeHtml(r.detail) + "</span>" : "") +
           "</li>";
       }
     });
-    html += "</ul></div></div>";
+    recentHtml += "</ul></div></div>";
   }
   liveBox.innerHTML = html;
+  if (recentBox) {
+    recentBox.innerHTML = recentHtml;
+    recentBox.style.display = recentHtml ? "" : "none";
+  }
 }
 // Tick the elapsed timers every second without re-fetching.
 setInterval(function () {
