@@ -175,11 +175,13 @@
     .stat-box{padding:14px 6px 12px}
     .stat-num{font-size:24px}
     .stat-label{font-size:11px}
-    .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+    .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:stretch}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .side-col{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:20px}
     .publish-grid .side-col .live{margin:0}
-    .publish-grid .side-col .recent-box{margin:0}
+    .publish-grid .side-col .recent-box{margin:0;flex:1;display:flex;flex-direction:column}
+    .publish-grid .side-col .recent-box .live-recent{flex:1;display:flex;flex-direction:column;min-height:0}
+    .publish-grid .side-col .recent-box .live-recent-scroll{flex:1;max-height:none;min-height:0}
     .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
     .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
     .admin-grid #section-edit-category{grid-column:1 / -1;grid-row:4}
@@ -199,11 +201,13 @@
     .stat-num{font-size:36px}
     .stat-label{font-size:12px;letter-spacing:.1em}
     .stat-box:last-child{background:linear-gradient(180deg,rgba(201,162,39,.18) 0%,#141210 100%)}
-    .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+    .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:stretch}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .side-col{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:28px}
     .publish-grid .side-col .live{margin:0;padding:22px}
-    .publish-grid .side-col .recent-box{margin:0;padding:22px}
+    .publish-grid .side-col .recent-box{margin:0;padding:22px;flex:1;display:flex;flex-direction:column}
+    .publish-grid .side-col .recent-box .live-recent{flex:1;display:flex;flex-direction:column;min-height:0}
+    .publish-grid .side-col .recent-box .live-recent-scroll{flex:1;max-height:none;min-height:0}
     .publish-grid .live h2{font-size:16px}
     .publish-grid .recent-box .live-recent>b{font-size:16px}
     form{padding:30px 28px}
