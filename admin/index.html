@@ -1039,7 +1039,8 @@ function renderLive() {
   const recentBox = document.getElementById("recent-box");
   if (!liveData) {
     liveBox.innerHTML = '<p class="live-empty">—</p>';
-    if (recentBox) recentBox.style.display = "none";
+    // Recent never hides, even before the first status load.
+    if (recentBox) recentBox.innerHTML = '<div class="live-recent"><b>Recent</b><p class="live-empty">No recent activity yet.</p></div>';
     return;
   }
   const now = Date.now();
