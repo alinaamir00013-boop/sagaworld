@@ -113,6 +113,11 @@
   @keyframes live-dot-blink{0%,100%{opacity:1}50%{opacity:.15}}
   .live-row{padding:9px 0;border-top:1px solid var(--line-soft);font-size:14px}
   .live-row:first-of-type{border-top:0}
+  /* Right column: Live-status card with the Recent card directly
+     under it (one gap apart), NOT aligned to the tall form's bottom. */
+  .side-col{display:flex;flex-direction:column;gap:20px}
+  .side-col .live{margin:0}
+  .side-col .recent-box{margin:0}
   /* Recent box — its own card below the Live-status card, same gold top
      edge + charcoal gradient. The Recent list lives here now, NOT inside
      the Live-status card. */
@@ -172,8 +177,9 @@
     .stat-label{font-size:11px}
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
-    .publish-grid .live{grid-column:2;grid-row:1}
-    .publish-grid .recent-box{grid-column:2;grid-row:2}
+    .publish-grid .side-col{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:20px}
+    .publish-grid .side-col .live{margin:0}
+    .publish-grid .side-col .recent-box{margin:0}
     .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
     .admin-grid #section-delete-category{grid-column:1 / -1;grid-row:3}
     .admin-grid #section-edit-category{grid-column:1 / -1;grid-row:4}
@@ -195,9 +201,10 @@
     .stat-box:last-child{background:linear-gradient(180deg,rgba(201,162,39,.18) 0%,#141210 100%)}
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
-    .publish-grid .live{grid-column:2;grid-row:1;position:sticky;top:24px;padding:22px}
+    .publish-grid .side-col{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:28px}
+    .publish-grid .side-col .live{margin:0;position:sticky;top:24px;padding:22px}
+    .publish-grid .side-col .recent-box{margin:0;padding:22px}
     .publish-grid .live h2{font-size:16px}
-    .publish-grid .recent-box{grid-column:2;grid-row:2;padding:22px}
     .publish-grid .recent-box .live-recent>b{font-size:16px}
     form{padding:30px 28px}
     .admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start;margin-top:8px}
@@ -229,12 +236,13 @@
   .live-recent ul{margin:6px 0 0;padding-left:20px;font-size:14px}
   .live-recent li{margin:4px 0}
   .live-recent a{color:var(--gold);font-weight:700}
-  /* Premium Recent scroll box — hidden scrollbar, gold top edge, soft
-     charcoal gradient, hairline gold dividers, hover tint (inset only)
-     and a bottom fade so the user can tell there is more to scroll. */
+  /* Premium Recent scroll box — hidden scrollbar, hairline gold
+     dividers, hover tint (inset only) and a bottom fade so the user
+     can tell there is more to scroll. NO border of its own — it sits
+     directly inside the single Recent card, never a box in a box. */
   .live-recent-scroll{position:relative;max-height:110px;overflow-y:auto;margin-top:6px;
-        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:8px;
-        background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
+        border:0;border-radius:0;
+        background:transparent;
         scrollbar-width:none;-ms-overflow-style:none}
   .live-recent-scroll::-webkit-scrollbar{width:0;height:0;display:none}
   .live-recent-scroll::-webkit-scrollbar-thumb{background:transparent;border:0}
@@ -491,12 +499,14 @@
   <p class="lede">Publishing usually takes a few minutes.</p>
 
   <div class="publish-grid">
+  <div class="side-col">
   <div class="live" id="live-status">
     <h2><span class="dot"></span>Live publishing status</h2>
     <div id="live-status-body"><p class="live-empty">—</p></div>
   </div>
 
   <div class="recent-box" id="recent-box"></div>
+  </div>
 
   <div class="publish-main">
   <div class="tabs" role="tablist">
