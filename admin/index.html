@@ -178,7 +178,7 @@
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:stretch}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .side-col{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:20px}
-    .publish-grid .side-col .live{margin:0}
+    .publish-grid .side-col .live{margin:0;flex:1}
     .publish-grid .side-col .recent-box{margin:0;flex:1;display:flex;flex-direction:column}
     .publish-grid .side-col .recent-box .live-recent{flex:1;display:flex;flex-direction:column;min-height:0}
     .publish-grid .side-col .recent-box .live-recent-scroll{flex:1;max-height:none;min-height:0}
@@ -204,7 +204,7 @@
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:stretch}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .side-col{grid-column:2;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:28px}
-    .publish-grid .side-col .live{margin:0;padding:22px}
+    .publish-grid .side-col .live{margin:0;padding:22px;flex:1}
     .publish-grid .side-col .recent-box{margin:0;padding:22px;flex:1;display:flex;flex-direction:column}
     .publish-grid .side-col .recent-box .live-recent{flex:1;display:flex;flex-direction:column;min-height:0}
     .publish-grid .side-col .recent-box .live-recent-scroll{flex:1;max-height:none;min-height:0}
@@ -1105,10 +1105,12 @@ function renderLive() {
     html += '<p class="live-empty">No tasks running right now.</p>';
   }
   // Recent goes in its OWN card below the Live-status card (not inside it).
-  let recentHtml = "";
+  // The card ALWAYS shows — even with no recent entries it keeps its
+  // heading + an empty note, never hides (user order 2026-12-06).
+  let recentHtml = '<div class="live-recent"><b>Recent</b>';
   const recent = liveData.recent || [];
   if (recent.length) {
-    recentHtml += '<div class="live-recent"><b>Recent</b><div class="live-recent-scroll"><ul>';
+    recentHtml += '<div class="live-recent-scroll"><ul>';
     recent.forEach(function (r) {
       if (r.state === "published") {
         const link = r.url || (SITE_URL + "/stories/" + r.slug + ".html");
@@ -1134,12 +1136,14 @@ function renderLive() {
           "</li>";
       }
     });
-    recentHtml += "</ul></div></div>";
+    recentHtml += "</ul></div>";
+  } else {
+    recentHtml += '<p class="live-empty">No recent activity yet.</p>';
   }
+  recentHtml += "</div>";
   liveBox.innerHTML = html;
   if (recentBox) {
     recentBox.innerHTML = recentHtml;
-    recentBox.style.display = recentHtml ? "" : "none";
   }
 }
 // Tick the elapsed timers every second without re-fetching.
