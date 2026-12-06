@@ -8,20 +8,20 @@
 <link rel="icon" type="image/png" sizes="512x512" href="../favicon.png?v=6">
 <title>Post a Story — SagaWorld Admin</title>
 <style>
-  :root{--bg:#141210;--surface:#1d1a17;--surface-2:#241f1b;--surface-3:#211d1a;
-        --line:#2e2a26;--line-soft:rgba(201,162,39,.14);
+  :root{--bg:#ffffff;--surface:#ffffff;--surface-2:#f7f4ef;--surface-3:#efe9e0;
+        --line:#ddd5c8;--line-soft:rgba(201,162,39,.14);
         --crimson:#c1272d;--crimson-deep:#a81f24;
-        --gold:#c9a227;--gold-bright:#f5e6b8;--gold-dim:#a89a6d;
-        --text:#f2ede6;--muted:#b3a99c;--danger-soft:#ff9a9e}
+        --gold:#a8842a;--gold-bright:#8a6d1a;--gold-dim:#8a7f62;
+        --text:#1a1714;--muted:#6b6156;--danger-soft:#c1272d}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
        font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
        line-height:1.55;border-top:2px solid var(--gold)}
-  /* Premium custom scrollbar — SagaWorld gold on dark, every browser. */
-  html{scrollbar-width:thin;scrollbar-color:#c9a227 #141210}
+  /* Premium custom scrollbar — SagaWorld gold on light, every browser. */
+  html{scrollbar-width:thin;scrollbar-color:#c9a227 #f0ece6}
   ::-webkit-scrollbar{width:10px;height:10px}
-  ::-webkit-scrollbar-track{background:#141210}
-  ::-webkit-scrollbar-thumb{background:#c9a227;border-radius:8px;border:2px solid #141210}
+  ::-webkit-scrollbar-track{background:#f0ece6}
+  ::-webkit-scrollbar-thumb{background:#c9a227;border-radius:8px;border:2px solid #f0ece6}
   ::-webkit-scrollbar-thumb:hover{background:#e3c766}
   /* Mobile + tablet: no scrollbar at all — the page still scrolls, the
      bar is just hidden. PC keeps the gold scrollbar. */
@@ -69,7 +69,7 @@
   .hint{font-weight:400;color:var(--muted);font-size:13px;
        letter-spacing:0;text-transform:none}
   input[type=url],input[type=text],input[type=password],select,textarea{width:100%;padding:12px;
-       font-size:15px;color:var(--text);background:#141210;border:1px solid var(--line);
+       font-size:15px;color:var(--text);background:#ffffff;border:1px solid var(--line);
        border-radius:8px;font-family:inherit;
        box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
   textarea{min-height:340px;line-height:1.6;resize:vertical}
@@ -78,12 +78,12 @@
   input[type=file]::file-selector-button,
   input[type=file]::-webkit-file-upload-button{
        padding:8px 14px;margin-right:10px;font-size:13px;font-weight:700;
-       color:var(--gold-bright);background:#2e2a26;border:1px solid var(--line);
+       color:var(--gold-bright);background:#e9e3d7;border:1px solid var(--line);
        border-radius:7px;cursor:pointer;font-family:inherit;
        -webkit-tap-highlight-color:transparent}
   input[type=file]::file-selector-button:hover,
   input[type=file]::-webkit-file-upload-button:hover{
-       background:#3a352f;box-shadow:inset 0 0 0 1px var(--line)}
+       background:#ddd5c6;box-shadow:inset 0 0 0 1px var(--line)}
   input[type=file]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .wordcount{font-size:13px;color:var(--muted);margin-top:7px}
   .wordcount.ok{color:var(--gold)}
@@ -97,14 +97,14 @@
   button[type=submit]:focus-visible,.submit-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   button[type=submit]:disabled,.submit-btn:disabled{opacity:.55;cursor:wait}
   .status{margin-top:18px;padding:14px 16px;border-radius:8px;display:none;
-          border:1px solid var(--line);background:#141210}
+          border:1px solid var(--line);background:#ffffff}
   .status.show{display:block}
   .status.ok{border-color:var(--gold);background:rgba(201,162,39,.07)}
   .status.err{border-color:var(--crimson);background:rgba(193,39,45,.09)}
   .status a{color:var(--gold);font-weight:700}
   /* Premium live-status card — gold top edge + charcoal gradient, like
      the Recent box below it; row dividers in the same gold tint. */
-  .live{margin:0 0 22px;padding:18px;background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
+  .live{margin:0 0 22px;padding:18px;background:linear-gradient(180deg,#ffffff 0%,#f7f4ef 100%);
         border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px}
   .live h2{font-size:15px;margin:0 0 10px;color:var(--gold-bright);letter-spacing:.04em}
   .live h2 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;
@@ -128,7 +128,7 @@
      big gold numerals, minimal labels; same charcoal/gold premium card
      as the Live status card. Values come from GET /stats only. */
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 22px}
-  .stat-box{background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
+  .stat-box{background:linear-gradient(180deg,#ffffff 0%,#f7f4ef 100%);
        border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:12px;
        padding:12px 4px 10px;text-align:center;min-width:0}
   .stat-num{font-size:22px;font-weight:800;color:var(--gold-bright);
@@ -184,7 +184,7 @@
     .stat-box{padding:20px 10px 16px;border-top:3px solid var(--gold)}
     .stat-num{font-size:36px}
     .stat-label{font-size:12px;letter-spacing:.1em}
-    .stat-box:last-child{background:linear-gradient(180deg,rgba(201,162,39,.18) 0%,#141210 100%)}
+    .stat-box:last-child{background:linear-gradient(180deg,rgba(201,162,39,.18) 0%,#f7f4ef 100%)}
     .publish-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
     .publish-grid .publish-main{grid-column:1;grid-row:1;min-width:0}
     .publish-grid .live{grid-column:2;grid-row:1;position:sticky;top:24px;padding:22px}
@@ -224,7 +224,7 @@
      and a bottom fade so the user can tell there is more to scroll. */
   .live-recent-scroll{position:relative;max-height:110px;overflow-y:auto;margin-top:6px;
         border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:8px;
-        background:linear-gradient(180deg,#1d1a17 0%,#141210 100%);
+        background:linear-gradient(180deg,#ffffff 0%,#f7f4ef 100%);
         scrollbar-width:none;-ms-overflow-style:none}
   .live-recent-scroll::-webkit-scrollbar{width:0;height:0;display:none}
   .live-recent-scroll::-webkit-scrollbar-thumb{background:transparent;border:0}
@@ -238,7 +238,7 @@
   .csel{position:relative}
   .csel>select{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
   .csel-btn{position:relative;display:block;width:100%;text-align:left;padding:12px 36px 12px 12px;
-    font-size:15px;font-family:inherit;color:var(--text);background:#141210;
+    font-size:15px;font-family:inherit;color:var(--text);background:#ffffff;
     border:1px solid var(--line);border-radius:8px;cursor:pointer;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.45);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -249,7 +249,7 @@
   .csel-btn:focus{outline:2px solid var(--gold);outline-offset:-2px}
   .csel-btn:disabled{opacity:.45;cursor:not-allowed}
   .csel-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;
-    max-height:224px;overflow-y:auto;background:#141210;border:1px solid var(--gold);
+    max-height:224px;overflow-y:auto;background:#ffffff;border:1px solid var(--gold);
     border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:none;
     scrollbar-width:none;-ms-overflow-style:none;scrollbar-color:transparent transparent}
   .csel-list::-webkit-scrollbar{width:0;height:0;display:none}
@@ -263,14 +263,14 @@
         border-top:1px solid rgba(201,162,39,.12)}
   .live-recent .live-recent-scroll li:first-child{border-top:0}
   .live-recent .live-recent-scroll li:hover{background:rgba(201,162,39,.06);border-radius:6px}
-  .live-recent .live-recent-scroll a{color:#f5e6b8;font-weight:700}
-  .live-recent .live-recent-scroll .live-time{color:#a89a6d}
+  .live-recent .live-recent-scroll a{color:var(--gold-bright);font-weight:700}
+  .live-recent .live-recent-scroll .live-time{color:var(--gold-dim)}
   .live-recent-scroll::after{content:"";position:sticky;bottom:0;z-index:1;display:block;
         height:20px;margin-top:-20px;pointer-events:none;
         background:linear-gradient(180deg,rgba(20,18,16,0) 0%,rgba(20,18,16,.75) 100%)}
   .live-time{color:var(--muted);font-size:13px}
   .live-detail{color:var(--muted);font-size:13px}
-  .write-hint{margin:0 0 16px;padding:15px 16px;background:#141210;
+  .write-hint{margin:0 0 16px;padding:15px 16px;background:#ffffff;
         border:1px solid var(--line);
         border-radius:10px;font-size:14px;color:var(--muted)}
   .write-hint h3{margin:0 0 8px;font-size:15px;color:var(--gold-bright);letter-spacing:.02em}
@@ -301,15 +301,15 @@
   .danger-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .danger-btn:disabled{opacity:.55;cursor:wait}
   .cancel-btn{margin-top:16px;margin-left:10px;padding:12px 18px;font-size:15px;font-weight:700;
-        letter-spacing:.02em;color:var(--text);background:#2e2a26;border:1px solid var(--line);
+        letter-spacing:.02em;color:var(--text);background:#e9e3d7;border:1px solid var(--line);
         border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent;
         box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-  .cancel-btn:hover{background:#3a352f;
+  .cancel-btn:hover{background:#ddd5c6;
         box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 rgba(255,255,255,.08)}
   .cancel-btn:active{box-shadow:inset 0 3px 10px rgba(0,0,0,.4)}
   .cancel-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .confirm-box{display:none;margin-top:16px;padding:16px;border:1px solid var(--crimson);
-        border-radius:10px;background:#141210}
+        border-radius:10px;background:#ffffff}
   .confirm-box.show{display:block}
   .confirm-box p{margin:0 0 6px;color:var(--text)}
   .confirm-box .warn{color:var(--danger-soft);font-weight:700}
@@ -326,7 +326,7 @@
      server policy stay in charge. */
   .pw-meter{display:none;margin-top:8px}
   .pw-meter.show{display:block}
-  .pw-meter-track{height:6px;border-radius:3px;background:#2a2521;overflow:hidden}
+  .pw-meter-track{height:6px;border-radius:3px;background:#e8e2d6;overflow:hidden}
   .pw-meter-fill{height:100%;width:0;border-radius:3px;transition:width .2s ease,background-color .2s ease}
   .pw-meter-row{display:flex;justify-content:space-between;margin-top:5px;font-size:13px}
   .pw-meter-label{font-weight:700}
@@ -371,7 +371,7 @@
        align-items:center;justify-content:center;color:var(--muted);
        background:transparent;border:1px solid var(--line);border-radius:8px;
        cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .icon-btn:hover{color:var(--danger-soft);background:#241f1b;box-shadow:inset 0 0 0 1px var(--line)}
+  .icon-btn:hover{color:var(--danger-soft);background:#f0ece6;box-shadow:inset 0 0 0 1px var(--line)}
   .icon-btn:active{box-shadow:inset 0 2px 8px rgba(0,0,0,.45)}
   .icon-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
   .icon-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;
@@ -395,9 +395,9 @@
   .login-forgot a{color:var(--gold);text-decoration:none;font-weight:700}
   .login-forgot a:hover{text-decoration:underline}
   .logout-btn{margin-top:16px;padding:12px 18px;font-size:15px;font-weight:700;
-       letter-spacing:.02em;color:var(--text);background:#2e2a26;border:1px solid var(--line);
+       letter-spacing:.02em;color:var(--text);background:#e9e3d7;border:1px solid var(--line);
        border-radius:8px;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
-  .logout-btn:hover{background:#3a352f;box-shadow:inset 0 0 0 1px var(--line)}
+  .logout-btn:hover{background:#ddd5c6;box-shadow:inset 0 0 0 1px var(--line)}
   .logout-btn:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 </style>
 </head>
@@ -478,7 +478,7 @@
   </div>
 
   <h1>Post a story</h1>
-  <p class="lede">Publishing takes about 15–20 minutes.</p>
+  <p class="lede">Publishing usually takes a few minutes.</p>
 
   <div class="publish-grid">
   <div class="live" id="live-status">
@@ -1339,8 +1339,7 @@ function countWords(text) {
 function pollLive(slug) {
   const storyUrl = SITE_URL + "/stories/" + slug + ".html";
   let tries = 0;
-  showStatus("Queued &mdash; building your story, it will go live in about " +
-    "15–20 minutes. Watching for it now&hellip;", "ok");
+  showStatus("Queued &mdash; building your story, it will go live in a few minutes. Watching for it now&hellip;", "ok");
   const timer = setInterval(function () {
     tries++;
     fetch(storyUrl, { cache: "no-store" }).then(function (resp) {
