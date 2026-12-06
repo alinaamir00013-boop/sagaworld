@@ -191,7 +191,6 @@ body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumb
 .stake{color:var(--gold);font-weight:800}
 
 /* ---------- story page ---------- */
-.read-progress{position:fixed;top:0;left:0;height:3px;width:0;background:#000;z-index:60}
 .crumbs{padding:26px 0 0;color:var(--faint);font-size:14px}
 .crumbs a{color:var(--muted)}
 .crumbs a:hover{color:var(--gold)}

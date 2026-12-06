@@ -122,19 +122,6 @@
     if (searchInput) searchInput.addEventListener("input", applyFilters);
   }
 
-  /* Reading progress bar (story pages) */
-  var bar = document.getElementById("read-progress");
-  if (bar) {
-    var onScroll = function () {
-      var doc = document.documentElement;
-      var total = doc.scrollHeight - doc.clientHeight;
-      var pct = total > 0 ? (doc.scrollTop / total) * 100 : 0;
-      bar.style.width = pct + "%";
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-  }
-
   /* Sticky audio player (9th addition): pin it just under the site header.
      The header is 70px on desktop, a two-row ~92px bar at <=1024px, and
      hidden in focus mode — so measure its real height instead of guessing.
