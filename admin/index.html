@@ -119,6 +119,11 @@
   .side-col{display:flex;flex-direction:column;gap:20px}
   .side-col .live{margin:0}
   .side-col .recent-box{margin:0}
+  /* Mobile only (<768px): the publish-grid is a plain stacked block here
+     (no grid gap), so the side-col needs its own bottom margin — otherwise
+     the Recent box sits flush (0px) against the form tabs below it and
+     looks merged into the form. Tablet/PC keep margin 0 (grid gap applies). */
+  @media (max-width:767px){.side-col{margin-bottom:20px}}
   /* Recent box — its own card below the Live-status card, same gold top
      edge + charcoal gradient. The Recent list lives here now, NOT inside
      the Live-status card. */
