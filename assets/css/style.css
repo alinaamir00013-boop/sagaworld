@@ -1,9 +1,9 @@
 /* SagaWorld — premium editorial magazine. Light white, crimson, gold. */
 :root{
   --bg:#ffffff; --bg2:#f7f4ef; --bg3:#efe9e0; --card:#ffffff;
-  --ink:#1a1714; --muted:#6b6156; --faint:#9a8f82;
-  --crimson:#c1272d; --crimson-d:#a31621; --gold:#a8842a; --gold-soft:#c9a227;
-  --line:rgba(20,18,16,.13); --line-strong:rgba(20,18,16,.22);
+  --ink:#1a1714; --muted:#5a4f42; --faint:#857a6c;
+  --crimson:#c1272d; --crimson-d:#a31621; --gold:#c9a227; --gold-soft:#e3c766;
+  --line:rgba(20,18,16,.16); --line-strong:rgba(20,18,16,.28);
   --serif:"Playfair Display",Georgia,"Times New Roman",serif;
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --display:"Sora","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
@@ -79,7 +79,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .brand-mark svg{display:block;width:100%;height:100%}
 .brand-text{display:flex;flex-direction:column}
 .wordmark{font-family:var(--serif);font-size:28px;font-weight:900;letter-spacing:.02em;line-height:1;white-space:nowrap;filter:drop-shadow(0 2px 8px rgba(201,162,39,.28))}
-.wm-saga{background:linear-gradient(115deg,#f7e08b 0%,#e9c767 18%,#c9a227 42%,#8f6b12 62%,#e3c766 82%,#f6e27a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wm-saga{background:linear-gradient(115deg,#e3c766 0%,#c9a227 18%,#a8842a 42%,#8f6b12 62%,#c9a227 82%,#e3c766 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .wm-world{color:var(--ink);letter-spacing:.02em}
 .tagline{display:block;font-family:var(--sans);font-size:9px;font-weight:700;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-top:5px;white-space:nowrap}
 .main-nav{display:flex;gap:4px;margin-left:auto}
