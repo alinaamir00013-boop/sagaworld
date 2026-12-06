@@ -123,7 +123,7 @@
   }
 
   /* Reading progress bar (story pages) */
-  var bar = document.getElementById("progress-bar");
+  var bar = document.getElementById("read-progress");
   if (bar) {
     var onScroll = function () {
       var doc = document.documentElement;
