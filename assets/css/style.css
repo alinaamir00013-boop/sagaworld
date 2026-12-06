@@ -4,7 +4,7 @@
   --ink:#000000; --muted:#333333; --faint:#666666;
   --crimson:#000000; --crimson-d:#000000; --gold:#000000; --gold-soft:#333333;
   --line:rgba(20,18,16,.16); --line-strong:rgba(20,18,16,.28);
-  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif; --read:"Merriweather",Georgia,"Times New Roman",serif;
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --display:"Sora","Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --radius:14px;
@@ -203,7 +203,7 @@ body.focus-mode .site-header,body.focus-mode .site-footer,body.focus-mode .crumb
 .story-hero{max-width:clamp(980px,58vw,1280px);margin:0 auto;padding:0 20px}
 .story-hero img{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--line-strong);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .story-body{max-width:clamp(680px,42vw,860px);margin:0 auto;padding:34px 20px 10px}
-.story-body p{font-size:18.5px;line-height:1.85;color:var(--ink);margin-bottom:1.35em}
+.story-body p{font-family:var(--read);font-size:18.5px;line-height:1.85;color:var(--ink);margin-bottom:1.35em}
 .story-body p:first-of-type::first-letter{font-family:var(--serif);font-size:3.4em;font-weight:900;line-height:.85;float:left;padding:6px 10px 0 0;color:var(--gold)}
 .story-body p:last-child{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--gold);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 6px}
 /* read-along (v9): spoken word highlighted gold, karaoke style. The
@@ -339,7 +339,7 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
 /* ---------- v9: sticky audio player — pinned just under the site header
    while the visitor scrolls (top is measured in JS: the header is 70px on
    desktop and a two-row ~92px bar at <=1024px, hidden in focus mode). ---------- */
-.audio-sticky{position:sticky;top:70px;z-index:40;background:rgba(20,18,16,.97);backdrop-filter:blur(12px);border-top:1px solid rgba(201,162,39,.35);border-bottom:1px solid rgba(201,162,39,.35);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.audio-sticky{position:sticky;top:70px;z-index:40;background:#ffffff;backdrop-filter:blur(12px);border-top:1px solid rgba(0,0,0,.15);border-bottom:1px solid rgba(0,0,0,.15);box-shadow:0 10px 30px rgba(0,0,0,.12)}
 /* v9.4: the reading-tools row (A-/A+/Focus/Follow) sticks directly under
    the player — but ONLY while the audio is playing (body.audio-playing,
    set by apSetPlaying). Paused/stopped/finished: the row scrolls away;
@@ -347,25 +347,25 @@ html.js .grid .card:nth-child(3n){transition-delay:.12s}
    The row's top is measured in JS (fitStickyTools); CSS is only a fallback. */
 body.audio-playing .read-tools{position:sticky;top:170px;z-index:39;background:var(--bg);padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .audio-sticky-in{max-width:clamp(680px,42vw,860px);margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.audio-sticky .audio-label{display:flex;align-items:center;font-size:13px;letter-spacing:.06em;color:#c9a227;font-weight:800;white-space:nowrap;text-transform:uppercase}
+.audio-sticky .audio-label{display:flex;align-items:center;font-size:13px;letter-spacing:.06em;color:#000000;font-weight:800;white-space:nowrap;text-transform:uppercase}
 .audio-sticky .audio-label svg{margin-right:6px;flex:0 0 auto}
-.audio-sticky .audio-title{flex:1 1 120px;min-width:0;font-size:14px;font-weight:700;color:#e3c766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ap-art{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid rgba(201,162,39,.5);flex:0 0 auto}
+.audio-sticky .audio-title{flex:1 1 120px;min-width:0;font-size:14px;font-weight:700;color:#333333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-art{width:48px;height:48px;border-radius:10px;object-fit:cover;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
 .ap-eq{display:inline-flex;align-items:flex-end;gap:2px;height:16px;flex:0 0 auto}
-.ap-eq i{width:3px;height:4px;background:#c9a227;border-radius:2px}
+.ap-eq i{width:3px;height:4px;background:#000000;border-radius:2px}
 .audio-sticky.playing .ap-eq i{animation:eqB 1s ease-in-out infinite}
 .audio-sticky.playing .ap-eq i:nth-child(2){animation-delay:.18s}
 .audio-sticky.playing .ap-eq i:nth-child(3){animation-delay:.36s}
 .audio-sticky.playing .ap-eq i:nth-child(4){animation-delay:.54s}
 @keyframes eqB{0%,100%{height:4px}50%{height:15px}}
-.ap-btn{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(242,237,230,.22);background:transparent;color:#f2ede6;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);padding:0}
-.ap-btn:hover{border-color:var(--gold);color:#e3c766}
+.ap-btn{flex:0 0 auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.25);background:transparent;color:#000000;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:var(--sans);padding:0}
+.ap-btn:hover{border-color:var(--gold);color:#000000;background:rgba(0,0,0,.05)}
 .ap-btn svg{display:block}
 .ap-back .ap-15,.ap-fwd .ap-15{font-size:9px;font-weight:800;margin-left:1px}
-.ap-play{width:46px;height:46px;border:0;background:linear-gradient(180deg,#e3c766,#c9a227);color:#141210;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.28)}
+.ap-play{width:46px;height:46px;border:0;background:#000000;color:#ffffff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .ap-btn:active{transform:scale(.93)}
 .ap-play:active{transform:scale(.93)}
-.ap-play:hover{color:#141210;filter:brightness(1.07)}
+.ap-play:hover{color:#ffffff;background:#222222}
 .ap-play .ic-pause{display:none}
 .audio-sticky.playing .ap-play .ic-play{display:none}
 .audio-sticky.playing .ap-play .ic-pause{display:block}
@@ -373,15 +373,15 @@ body.audio-playing .read-tools{position:sticky;top:170px;z-index:39;background:v
 .audio-sticky.muted .ap-mute .ic-vol{display:none}
 .audio-sticky.muted .ap-mute .ic-mut{display:block}
 .ap-prog-wrap{flex:1 1 100%;min-width:0}
-.ap-progress{position:relative;height:6px;border-radius:999px;background:rgba(242,237,230,.14);cursor:pointer;touch-action:none}
+.ap-progress{position:relative;height:6px;border-radius:999px;background:rgba(0,0,0,.12);cursor:pointer;touch-action:none}
 .ap-progress::before{content:"";position:absolute;inset:-7px 0}
-.ap-buffered{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:rgba(242,237,230,.22)}
-.ap-played{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#c9a227,#e3c766)}
-.ap-knob{position:absolute;top:50%;left:0;width:14px;height:14px;border-radius:50%;background:#e3c766;border:2px solid #141210;box-shadow:0 2px 8px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
-.ap-times{display:flex;justify-content:space-between;font-size:12px;color:#b8ad9f;margin-top:6px;font-variant-numeric:tabular-nums}
-.ap-chip{flex:0 0 auto;border:1px solid rgba(242,237,230,.22);background:transparent;color:#e3c766;font-size:12px;font-weight:800;font-family:var(--sans);border-radius:999px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+.ap-buffered{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:rgba(0,0,0,.08)}
+.ap-played{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:#000000}
+.ap-knob{position:absolute;top:50%;left:0;width:14px;height:14px;border-radius:50%;background:#000000;border:2px solid #ffffff;box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%);pointer-events:none}
+.ap-times{display:flex;justify-content:space-between;font-size:12px;color:#666666;margin-top:6px;font-variant-numeric:tabular-nums}
+.ap-chip{flex:0 0 auto;border:1px solid rgba(0,0,0,.25);background:transparent;color:#000000;font-size:12px;font-weight:800;font-family:var(--sans);border-radius:999px;padding:7px 11px;cursor:pointer;white-space:nowrap}
 .ap-chip:hover{border-color:var(--gold)}
-.ap-chip.on{background:#c9a227;border-color:#c9a227;color:#141210}
+.ap-chip.on{background:#000000;border-color:#000000;color:#ffffff}
 @media (max-width:1024px){.audio-sticky{top:96px}body.audio-playing .read-tools{top:250px}}
 @media (max-width:600px){.audio-sticky-in{padding:8px 14px;gap:8px 10px}.audio-sticky .audio-title{display:none}.ap-art{display:none}.ap-mute{display:none}}
 .hub-quote{max-width:680px;margin:0 auto 22px;padding:0 20px}
